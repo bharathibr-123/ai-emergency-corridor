@@ -10,7 +10,6 @@ import secrets
 import subprocess
 import sys
 import time
-from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from typing import Optional
 
@@ -22,7 +21,7 @@ from sqlalchemy import delete, func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from . import auth, config, observability as obs, security
+from . import auth, config, observability as obs, optimizer_api, security
 from .audit import audit
 from .db import (AuditLog, Base, Event, Mission, Nonce, PriorityRequest, SensorObs, User, Violation, engine, get_db,
                  row, session)
@@ -83,26 +82,9 @@ app = FastAPI(title="AI Emergency Mobility Orchestrator API", version=config.APP
                           "enforcement evidence, real sensor feed, audit log, metrics and a live stream.")
 app.add_middleware(obs.ObservabilityMiddleware)
 app.include_router(auth.router)
+app.include_router(optimizer_api.router)
 
-# ------------------------------------------------------------------ rate limiting
-_hits: dict[str, deque] = defaultdict(deque)
-
-
-def _limit(key: str, limit: int) -> None:
-    now, q = time.time(), _hits[key]
-    while q and now - q[0] > 60:
-        q.popleft()
-    if len(q) >= limit:
-        raise HTTPException(429, "rate limit exceeded")
-    q.append(now)
-
-
-def throttle(request: Request):
-    _limit("w:" + (request.client.host if request.client else "?"), config.RATE_LIMIT_PER_MIN)
-
-
-def throttle_login(request: Request):
-    _limit("l:" + (request.client.host if request.client else "?"), 30)
+from .ratelimit import _hits, throttle, throttle_login  # noqa: E402,F401  (re-exported for tests)
 
 
 # ------------------------------------------------------------------ schemas

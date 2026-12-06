@@ -18,6 +18,7 @@ HTTP_LATENCY = Histogram("emo_http_request_seconds", "HTTP latency", ["method", 
 PRIORITY = Counter("emo_priority_requests_total", "Signal-priority decisions", ["result"])
 AUTH_EVENTS = Counter("emo_auth_events_total", "Login outcomes", ["result"])
 SENSOR_OBS = Counter("emo_sensor_observations_total", "Sensor observations", ["kind"])
+OPTIMIZER_RUNS = Counter("emo_optimizer_runs_total", "QAOA-vs-classical optimiser runs")
 MISSIONS_ACTIVE = Gauge("emo_missions_active", "Missions currently active")
 WS_CLIENTS = Gauge("emo_ws_monitors", "Connected monitor sockets")
 

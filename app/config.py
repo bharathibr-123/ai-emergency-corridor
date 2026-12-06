@@ -11,7 +11,7 @@ DATA_DIR = Path(__file__).resolve().parent / "data"
 STORAGE_DIR = Path(os.environ.get("EMO_STORAGE", ROOT / "storage"))
 EVIDENCE_DIR = STORAGE_DIR / "evidence"
 
-APP_VERSION = "2.0.0"
+APP_VERSION = "2.1.0"
 ENV = os.environ.get("EMO_ENV", "development")                      # development | test | production
 DATABASE_URL = os.environ.get("EMO_DATABASE_URL", f"sqlite:///{STORAGE_DIR / 'orchestrator.db'}")
 REDIS_URL = os.environ.get("EMO_REDIS_URL", "")                     # empty = in-process event bus

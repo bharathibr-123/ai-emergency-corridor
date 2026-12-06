@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quantum-assisted signal optimiser</title><link rel="icon" href="favicon.svg">
+<style>
+:root{--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--mute:#64748b;--line:#e2e8f0;--red:#dc2626;--blue:#2563eb;--violet:#7e22ce;--green:#059669}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#111a2e;--ink:#e2e8f0;--mute:#94a3b8;--line:#22304d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 22px;background:var(--card);border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0}small{color:var(--mute)}nav a{margin-left:14px;color:var(--blue);text-decoration:none;font-weight:600}
+main{max-width:1250px;margin:0 auto;padding:18px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+h2{font-size:12px;letter-spacing:.06em;color:var(--mute);margin:0 0 10px;text-transform:uppercase}
+.controls{display:flex;gap:16px;flex-wrap:wrap;align-items:end}.controls label{display:grid;gap:4px;font-size:12px;color:var(--mute)}
+input[type=number]{width:90px;padding:7px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink)}
+button{padding:9px 18px;border:0;border-radius:8px;background:var(--violet);color:#fff;font:600 14px system-ui;cursor:pointer}button:disabled{opacity:.5}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.k{font-size:24px;font-weight:700}
+table{width:100%;border-collapse:collapse}th,td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--mute);font-weight:600}
+.tag{padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700}.q{background:#f3e8ff;color:var(--violet)}.c{background:#dbeafe;color:var(--blue)}
+.bar{height:8px;border-radius:4px;background:var(--line);min-width:90px}.bar i{display:block;height:100%;border-radius:4px;background:var(--green)}
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}@media(max-width:900px){.two{grid-template-columns:1fr}}
+.wide{overflow-x:auto}#err{color:var(--red)}.note{color:var(--mute);font-size:12px;line-height:1.5}svg text{fill:var(--ink)}
+</style></head><body>
+<header><div><h1>⚛ Quantum-assisted signal optimiser</h1><small>QAOA (Qiskit circuit, classical simulation) compared with classical solvers on the same junction-phase problem</small></div>
+<nav><a href="/">Simulator</a><a href="/monitor.html">Monitor</a></nav></header>
+<main>
+<section class="card"><h2>Scenario</h2><div class="controls">
+<label>Junctions<input id="n" type="number" min="3" max="100" value="8"></label>
+<label>Ambulances<input id="ev" type="number" min="0" max="3" value="1"></label>
+<label>QAOA depth p<input id="p" type="number" min="1" max="4" value="3"></label>
+<label>Random seed<input id="seed" type="number" min="0" value="1"></label>
+<label><span>Use live camera queues</span><input id="live" type="checkbox"></label>
+<button id="run">Run comparison</button><span id="status"></span><span id="err"></span></div>
+<p class="note">Each junction picks north-south or east-west green for the next cycle. The cost adds queue delay, green-wave coordination, switching loss and a heavy penalty for stopping an ambulance. QAOA runs for up to 14 junctions (qubits); classical solvers run up to 100.</p></section>
+<section id="out" hidden>
+<div class="cards" id="cards"></div>
+<div class="card wide"><h2>Methods</h2><table><thead><tr><th>Method</th><th>Type</th><th>Cost (lower is better)</th><th>Solution quality</th><th>Optimal?</th><th>Ambulances served</th><th>Time</th><th>Details</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="two"><div class="card"><h2>Junction phases <select id="view"></select></h2><div id="map"></div><p class="note">↕ north-south green · ↔ east-west green · 🚑 ambulance, ring shows the approach it needs green. Red ring = ambulance would be stopped.</p></div>
+<div class="card"><h2>Solution quality vs QAOA depth</h2><div id="chart"></div><p class="note">1.0 = optimal. Dashed lines are classical methods.</p></div></div>
+</section></main>
+<script>
+const TOKEN=sessionStorage.getItem('emo_token');if(!TOKEN)location.href='login.html?next=/optimizer.html';
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=(u,o={})=>fetch(u,{...o,headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN}}).then(async r=>{if(r.status===401){sessionStorage.removeItem('emo_token');location.href='login.html?next=/optimizer.html'}const j=await r.json();if(!r.ok)throw new Error(j.detail||r.status);return j});
+let world=null,R=null;
+api('/api/world').then(w=>world=w).catch(()=>{});
+$('run').onclick=async()=>{$('err').textContent='';$('run').disabled=true;$('status').textContent='Running… QAOA simulation can take a few seconds';
+ try{R=await api('/api/optimizer/run',{method:'POST',body:JSON.stringify({junctions:+$('n').value,ambulances:+$('ev').value,p:+$('p').value,seed:+$('seed').value,use_live_queues:$('live').checked})});show();$('status').textContent='Done in '+R.seconds+' s (run #'+R.id+')'}
+ catch(e){$('err').textContent=e.message;$('status').textContent=''}$('run').disabled=false};
+function show(){$('out').hidden=false;const M=R.methods,best=m=>M.filter(x=>x.kind===m).sort((a,b)=>a.cost-b.cost)[0];
+ const cl=best('classical'),qa=best('quantum'),fx=M.find(m=>m.name.startsWith('Fixed'));
+ $('cards').innerHTML=[['Optimum cost',R.optimum??'n/a (too large)'],['Best classical',cl.cost+' · '+cl.name],['Best QAOA',qa?qa.cost+' · '+qa.name:'not run (n>14)'],['Cost cut vs fixed-time (model)',fx&&cl?Math.round(100*(fx.cost-cl.cost)/Math.abs(fx.cost||1))+'%':'']]
+  .map(([a,b])=>`<div class="card"><h2>${a}</h2><div class="k" style="font-size:${String(b).length>14?15:24}px">${esc(b)}</div></div>`).join('');
+ $('rows').innerHTML=M.map(m=>`<tr><td><b>${esc(m.name)}</b></td><td><span class="tag ${m.kind==='quantum'?'q':'c'}">${m.kind==='quantum'?'QUANTUM (sim)':'CLASSICAL'}</span></td><td>${m.cost}</td>
+  <td><div class="bar"><i style="width:${Math.max(2,m.ratio*100)}%"></i></div>${m.ratio.toFixed(3)}</td><td>${R.optimum!=null?(Math.abs(m.cost-R.optimum)<1e-6?'✅':'—'):''}</td><td>${m.ev_served?'✅':'❌'}</td><td>${m.ms>=1000?(m.ms/1000).toFixed(1)+' s':m.ms+' ms'}</td>
+  <td class="note">${m.kind==='quantum'?`P(optimum) ${m.p_optimal} · ${m.enrichment}× better than guessing · ${m.circuit.qubits} qubits, depth ${m.circuit.depth}, ${m.circuit.cx} CNOT`:''}</td></tr>`).join('');
+ $('view').innerHTML=M.map((m,i)=>`<option value="${i}">${esc(m.name)}</option>`).join('');$('view').value=M.findIndex(m=>m===(R.optimum!=null?M[0]:best('classical')));$('view').onchange=map;map();chart()}
+function map(){const m=R.methods[+$('view').value],I=R.instance,n=I.codes.length;let pos={};
+ const w={};if(world)world.junctions.forEach(j=>w[j.code]=j);
+ if(world&&I.codes.every(c=>w[c])){I.codes.forEach(c=>pos[c]=[w[c].x,w[c].y])}
+ else{const cols=Math.ceil(Math.sqrt(n));I.codes.forEach((c,i)=>pos[c]=[100+(i%cols)*90,100+Math.floor(i/cols)*90])}
+ const xs=Object.values(pos).map(p=>p[0]),ys=Object.values(pos).map(p=>p[1]),x0=Math.min(...xs)-50,y0=Math.min(...ys)-50,W=Math.max(...xs)-x0+50,H=Math.max(...ys)-y0+50;
+ const ev={};I.ev.forEach(([i,need])=>ev[i]=need);
+ let s=`<svg viewBox="${x0} ${y0} ${W} ${H}" style="width:100%;max-height:430px">`;
+ I.edges.forEach(([a,b])=>{const A=pos[I.codes[a]],B=pos[I.codes[b]];s+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>`});
+ I.codes.forEach((c,i)=>{const [x,y]=pos[c],ns=m.phases[i]===1,bad=i in ev&&ev[i]!==m.phases[i];
+  s+=`<circle cx="${x}" cy="${y}" r="21" fill="${ns?'#dbeafe':'#dcfce7'}" stroke="${i in ev?(bad?'#dc2626':'#059669'):'#64748b'}" stroke-width="${i in ev?4:1.5}"/>
+  <text x="${x}" y="${y+6}" text-anchor="middle" font-size="19">${ns?'↕':'↔'}</text><text x="${x}" y="${y+38}" text-anchor="middle" font-size="11">${c}</text>${i in ev?`<text x="${x+17}" y="${y-17}" font-size="16">🚑</text>`:''}`});
+ $('map').innerHTML=s+'</svg>'}
+function chart(){const Q=R.methods.filter(m=>m.kind==='quantum');if(!Q.length){$('chart').innerHTML='<p class="note">QAOA was not run for this size (limit 14 junctions).</p>';return}
+ const W=420,H=250,L=44,B=34,T=14,lo=Math.min(.6,...R.methods.map(m=>m.ratio)),x=i=>L+(W-L-20)*(Q.length===1?.5:i/(Q.length-1)),y=v=>T+(H-T-B)*(1-(v-lo)/(1-lo+1e-9));
+ let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%">`;[lo,(lo+1)/2,1].forEach(g=>s+=`<line x1="${L}" x2="${W-20}" y1="${y(g)}" y2="${y(g)}" stroke="#e2e8f0"/><text x="${L-6}" y="${y(g)+4}" text-anchor="end" font-size="11">${g.toFixed(2)}</text>`);
+ const cols=['#94a3b8','#f59e0b','#10b981','#2563eb','#64748b'];R.methods.filter(m=>m.kind==='classical'&&!m.name.startsWith('Brute')).forEach((m,k)=>s+=`<line x1="${L}" x2="${W-20}" y1="${y(m.ratio)}" y2="${y(m.ratio)}" stroke="${cols[k%5]}" stroke-dasharray="5 4" stroke-width="1.6"><title>${esc(m.name)}</title></line>`);
+ s+=`<polyline fill="none" stroke="#7e22ce" stroke-width="2.6" points="${Q.map((m,i)=>x(i)+','+y(m.ratio)).join(' ')}"/>`;Q.forEach((m,i)=>s+=`<circle cx="${x(i)}" cy="${y(m.ratio)}" r="4" fill="#7e22ce"/><text x="${x(i)}" y="${H-12}" text-anchor="middle" font-size="11">p=${m.p}</text>`);
+ $('chart').innerHTML=s+'</svg>'}
+</script></body></html>

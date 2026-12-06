@@ -8,3 +8,5 @@
 **Health:** `/healthz` liveness, `/readyz` readiness (database, Redis). **Metrics:** `/metrics`; sample alerts in `deploy/alerts.example.yml`.
 **Backups:** back up the PostgreSQL volume and the `evidence` volume together.
 **Incident - suspected token abuse:** check `emo_priority_requests_total{result="rejected"}` and `GET /api/audit`; disable the account (`PATCH /api/auth/users/NAME {"active": false}`) and rotate `EMO_SIGNING_KEY` (invalidates every issued ambulance token).
+
+**Optimiser load:** `/api/optimizer/run` is CPU-heavy (a 12-junction QAOA run takes about 5 s). At most two run at once per worker (others get 503); it needs the `operator` role and is rate-limited and audited.

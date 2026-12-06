@@ -208,7 +208,7 @@ def test_alembic_migration_builds_the_schema(tmp_path):
     assert r.returncode == 0, r.stderr
     import sqlite3
     tables = {t[0] for t in sqlite3.connect(tmp_path / "m.db").execute("select name from sqlite_master where type='table'")}
-    assert {"users", "missions", "audit_log", "sensor_obs", "nonces"} <= tables
+    assert {"users", "missions", "audit_log", "sensor_obs", "nonces", "optimizer_runs"} <= tables
 
 
 @pytest.mark.skipif(not __import__("os").environ.get("EMO_TEST_REDIS_URL"), reason="set EMO_TEST_REDIS_URL to test the Redis bus")

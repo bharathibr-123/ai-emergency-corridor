@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.0 - quantum-assisted optimiser
+* `optimizer/`: signal-phase QUBO/Ising model with green wave, switching loss and ambulance priority.
+* QAOA (Qiskit circuits, exact simulation) versus brute force, greedy, local search, simulated annealing and a random-sampling control.
+* `POST /api/optimizer/run`, run history, `/optimizer.html` dashboard, Prometheus counter, audit entries, optional live camera queues.
+* Benchmark script with CSV, Markdown table and chart; method write-up in docs/QUANTUM.md.
+* Migration 0002; 33 tests (9 new); `qiskit` and `scipy` are now dependencies.
+
 ## 2.0.0 - platform release
 * **Data:** PostgreSQL via SQLAlchemy 2 (SQLite for development), Alembic migrations, indexed schema.
 * **Identity:** JWT login, scrypt passwords, role-based access (viewer/operator/dispatcher/admin/sensor), account lock-out, immediate revocation.

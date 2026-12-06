@@ -1,0 +1,451 @@
+n,seed,method,cost,ratio,ms,ev_served,p_optimal,enrichment,is_optimal
+4,0,Brute force (exact),35.2,1.0,0.11,True,,,True
+4,0,Fixed-time (keep current),77.0,0.8592,0.01,True,,,False
+4,0,Greedy (independent junctions),35.2,1.0,0.01,True,,,True
+4,0,Greedy + local search,35.2,1.0,0.02,True,,,True
+4,0,Simulated annealing,35.2,1.0,11.51,True,,,True
+4,0,Random sampling (same shots),35.2,1.0,0.22,True,,,True
+4,0,QAOA p=1,35.2,1.0,412.9,True,0.1478,2.4,True
+4,0,QAOA p=2,35.2,1.0,815.8,True,0.1702,2.7,True
+4,0,QAOA p=3,35.2,1.0,1106.6,True,0.1651,2.6,True
+4,1,Brute force (exact),51.0,1.0,0.07,True,,,True
+4,1,Fixed-time (keep current),254.0,0.188,0.01,False,,,False
+4,1,Greedy (independent junctions),51.0,1.0,0.01,True,,,True
+4,1,Greedy + local search,51.0,1.0,0.02,True,,,True
+4,1,Simulated annealing,51.0,1.0,11.8,True,,,True
+4,1,Random sampling (same shots),51.0,1.0,0.14,True,,,True
+4,1,QAOA p=1,51.0,1.0,186.2,True,0.1571,2.5,True
+4,1,QAOA p=2,51.0,1.0,874.6,True,0.1636,2.6,True
+4,1,QAOA p=3,51.0,1.0,935.9,True,0.1699,2.7,True
+4,2,Brute force (exact),17.8,1.0,0.06,True,,,True
+4,2,Fixed-time (keep current),132.0,0.1296,0.01,False,,,False
+4,2,Greedy (independent junctions),21.2,0.9741,0.01,True,,,False
+4,2,Greedy + local search,17.8,1.0,0.02,True,,,True
+4,2,Simulated annealing,17.8,1.0,11.67,True,,,True
+4,2,Random sampling (same shots),17.8,1.0,0.12,True,,,True
+4,2,QAOA p=1,17.8,1.0,224.8,True,0.1856,3.0,True
+4,2,QAOA p=2,17.8,1.0,882.1,True,0.1956,3.1,True
+4,2,QAOA p=3,17.8,1.0,1022.9,True,0.2367,3.8,True
+4,3,Brute force (exact),36.0,1.0,0.06,True,,,True
+4,3,Fixed-time (keep current),41.0,0.9524,0.01,True,,,False
+4,3,Greedy (independent junctions),36.0,1.0,0.01,True,,,True
+4,3,Greedy + local search,36.0,1.0,0.02,True,,,True
+4,3,Simulated annealing,36.0,1.0,12.3,True,,,True
+4,3,Random sampling (same shots),36.0,1.0,0.15,True,,,True
+4,3,QAOA p=1,36.0,1.0,289.8,True,0.1769,2.8,True
+4,3,QAOA p=2,36.0,1.0,943.5,True,0.2114,3.4,True
+4,3,QAOA p=3,36.0,1.0,999.1,True,0.2427,3.9,True
+4,4,Brute force (exact),-10.2,1.0,0.06,True,,,True
+4,4,Fixed-time (keep current),166.2,0.2025,0.01,False,,,False
+4,4,Greedy (independent junctions),49.2,0.7315,0.01,True,,,False
+4,4,Greedy + local search,-10.2,1.0,0.02,True,,,True
+4,4,Simulated annealing,-10.2,1.0,11.84,True,,,True
+4,4,Random sampling (same shots),-10.2,1.0,0.15,True,,,True
+4,4,QAOA p=1,-10.2,1.0,299.5,True,0.3053,4.9,True
+4,4,QAOA p=2,-10.2,1.0,963.0,True,0.4202,6.7,True
+4,4,QAOA p=3,-10.2,1.0,1077.6,True,0.7045,11.3,True
+4,5,Brute force (exact),41.2,1.0,0.06,True,,,True
+4,5,Fixed-time (keep current),62.0,0.8306,0.01,True,,,False
+4,5,Greedy (independent junctions),41.2,1.0,0.01,True,,,True
+4,5,Greedy + local search,41.2,1.0,0.06,True,,,True
+4,5,Simulated annealing,41.2,1.0,11.56,True,,,True
+4,5,Random sampling (same shots),41.2,1.0,0.18,True,,,True
+4,5,QAOA p=1,41.2,1.0,332.9,True,0.3758,3.0,True
+4,5,QAOA p=2,41.2,1.0,944.4,True,0.4017,3.2,True
+4,5,QAOA p=3,41.2,1.0,990.0,True,0.4712,3.8,True
+4,6,Brute force (exact),15.0,1.0,0.06,True,,,True
+4,6,Fixed-time (keep current),68.0,0.75,0.04,True,,,False
+4,6,Greedy (independent junctions),54.8,0.8123,0.01,True,,,False
+4,6,Greedy + local search,15.0,1.0,0.02,True,,,True
+4,6,Simulated annealing,15.0,1.0,11.3,True,,,True
+4,6,Random sampling (same shots),15.0,1.0,0.11,True,,,True
+4,6,QAOA p=1,15.0,1.0,243.4,True,0.1825,2.9,True
+4,6,QAOA p=2,15.0,1.0,882.4,True,0.2121,3.4,True
+4,6,QAOA p=3,15.0,1.0,964.3,True,0.3098,5.0,True
+4,7,Brute force (exact),15.6,1.0,0.06,True,,,True
+4,7,Fixed-time (keep current),375.0,0.0028,0.01,False,,,False
+4,7,Greedy (independent junctions),44.0,0.9212,0.01,True,,,False
+4,7,Greedy + local search,15.6,1.0,0.02,True,,,True
+4,7,Simulated annealing,15.6,1.0,12.33,True,,,True
+4,7,Random sampling (same shots),15.6,1.0,0.14,True,,,True
+4,7,QAOA p=1,15.6,1.0,299.2,True,0.1625,2.6,True
+4,7,QAOA p=2,15.6,1.0,1023.4,True,0.1663,2.7,True
+4,7,QAOA p=3,15.6,1.0,1051.8,True,0.2127,3.4,True
+4,8,Brute force (exact),44.2,1.0,0.07,True,,,True
+4,8,Fixed-time (keep current),60.0,0.9278,0.01,True,,,False
+4,8,Greedy (independent junctions),44.2,1.0,0.01,True,,,True
+4,8,Greedy + local search,44.2,1.0,0.02,True,,,True
+4,8,Simulated annealing,44.2,1.0,12.34,True,,,True
+4,8,Random sampling (same shots),44.2,1.0,0.15,True,,,True
+4,8,QAOA p=1,44.2,1.0,208.4,True,0.1278,2.0,True
+4,8,QAOA p=2,44.2,1.0,935.1,True,0.1482,2.4,True
+4,8,QAOA p=3,44.2,1.0,976.3,True,0.1512,2.4,True
+4,9,Brute force (exact),41.6,1.0,0.07,True,,,True
+4,9,Fixed-time (keep current),41.6,1.0,0.01,True,,,True
+4,9,Greedy (independent junctions),57.0,0.9521,0.01,True,,,False
+4,9,Greedy + local search,41.6,1.0,0.02,True,,,True
+4,9,Simulated annealing,41.6,1.0,11.31,True,,,True
+4,9,Random sampling (same shots),41.6,1.0,0.14,True,,,True
+4,9,QAOA p=1,41.6,1.0,200.8,True,0.1408,2.3,True
+4,9,QAOA p=2,41.6,1.0,713.9,True,0.1441,2.3,True
+4,9,QAOA p=3,41.6,1.0,1203.6,True,0.1728,2.8,True
+6,0,Brute force (exact),37.8,1.0,0.19,True,,,True
+6,0,Fixed-time (keep current),38.4,0.9983,0.01,True,,,False
+6,0,Greedy (independent junctions),37.8,1.0,0.01,True,,,True
+6,0,Greedy + local search,37.8,1.0,0.03,True,,,True
+6,0,Simulated annealing,37.8,1.0,29.91,True,,,True
+6,0,Random sampling (same shots),37.8,1.0,0.28,True,,,True
+6,0,QAOA p=1,37.8,1.0,215.6,True,0.0358,2.3,True
+6,0,QAOA p=2,37.8,1.0,850.4,True,0.0379,2.4,True
+6,0,QAOA p=3,37.8,1.0,1021.0,True,0.0412,2.6,True
+6,1,Brute force (exact),61.0,1.0,0.1,True,,,True
+6,1,Fixed-time (keep current),61.0,1.0,0.01,True,,,True
+6,1,Greedy (independent junctions),62.0,0.9968,0.01,True,,,False
+6,1,Greedy + local search,61.0,1.0,0.03,True,,,True
+6,1,Simulated annealing,61.0,1.0,16.5,True,,,True
+6,1,Random sampling (same shots),61.0,1.0,0.19,True,,,True
+6,1,QAOA p=1,61.0,1.0,211.2,True,0.039,2.5,True
+6,1,QAOA p=2,61.0,1.0,933.8,True,0.04,2.6,True
+6,1,QAOA p=3,61.0,1.0,1168.2,True,0.0423,2.7,True
+6,2,Brute force (exact),55.6,1.0,0.14,True,,,True
+6,2,Fixed-time (keep current),224.8,0.1881,0.01,False,,,False
+6,2,Greedy (independent junctions),77.0,0.8973,0.01,True,,,False
+6,2,Greedy + local search,72.2,0.9203,0.05,True,,,False
+6,2,Simulated annealing,55.6,1.0,29.53,True,,,True
+6,2,Random sampling (same shots),55.6,1.0,0.26,True,,,True
+6,2,QAOA p=1,55.6,1.0,305.3,True,0.0344,2.2,True
+6,2,QAOA p=2,55.6,1.0,983.7,True,0.0394,2.5,True
+6,2,QAOA p=3,55.6,1.0,1085.9,True,0.0594,3.8,True
+6,3,Brute force (exact),31.4,1.0,0.09,True,,,True
+6,3,Fixed-time (keep current),258.0,0.0582,0.01,False,,,False
+6,3,Greedy (independent junctions),31.4,1.0,0.01,True,,,True
+6,3,Greedy + local search,31.4,1.0,0.02,True,,,True
+6,3,Simulated annealing,31.4,1.0,18.65,True,,,True
+6,3,Random sampling (same shots),31.4,1.0,0.22,True,,,True
+6,3,QAOA p=1,31.4,1.0,208.0,True,0.0434,2.8,True
+6,3,QAOA p=2,31.4,1.0,936.9,True,0.053,3.4,True
+6,3,QAOA p=3,31.4,1.0,1043.7,True,0.0842,5.4,True
+6,4,Brute force (exact),48.6,1.0,0.09,True,,,True
+6,4,Fixed-time (keep current),73.0,0.9357,0.01,True,,,False
+6,4,Greedy (independent junctions),99.4,0.8661,0.01,True,,,False
+6,4,Greedy + local search,69.0,0.9462,0.03,True,,,False
+6,4,Simulated annealing,48.6,1.0,16.33,True,,,True
+6,4,Random sampling (same shots),48.6,1.0,0.14,True,,,True
+6,4,QAOA p=1,48.6,1.0,245.0,True,0.0392,2.5,True
+6,4,QAOA p=2,48.6,1.0,925.8,True,0.0442,2.8,True
+6,4,QAOA p=3,48.6,1.0,1130.8,True,0.0597,3.8,True
+6,5,Brute force (exact),29.6,1.0,0.08,True,,,True
+6,5,Fixed-time (keep current),58.2,0.9022,0.01,True,,,False
+6,5,Greedy (independent junctions),29.6,1.0,0.01,True,,,True
+6,5,Greedy + local search,29.6,1.0,0.02,True,,,True
+6,5,Simulated annealing,29.6,1.0,18.11,True,,,True
+6,5,Random sampling (same shots),29.6,1.0,0.17,True,,,True
+6,5,QAOA p=1,29.6,1.0,242.8,True,0.0534,3.4,True
+6,5,QAOA p=2,29.6,1.0,1160.8,True,0.0553,3.5,True
+6,5,QAOA p=3,29.6,1.0,1056.8,True,0.0604,3.9,True
+6,6,Brute force (exact),49.8,1.0,0.09,True,,,True
+6,6,Fixed-time (keep current),194.6,0.0461,0.01,False,,,False
+6,6,Greedy (independent junctions),63.8,0.9078,0.01,True,,,False
+6,6,Greedy + local search,51.2,0.9908,0.03,True,,,False
+6,6,Simulated annealing,49.8,1.0,16.33,True,,,True
+6,6,Random sampling (same shots),49.8,1.0,0.16,True,,,True
+6,6,QAOA p=1,49.8,1.0,383.8,True,0.0709,4.5,True
+6,6,QAOA p=2,49.8,1.0,1115.7,True,0.0825,5.3,True
+6,6,QAOA p=3,49.8,1.0,1173.4,True,0.1287,8.2,True
+6,7,Brute force (exact),44.2,1.0,0.12,True,,,True
+6,7,Fixed-time (keep current),265.2,0.1533,0.01,False,,,False
+6,7,Greedy (independent junctions),44.2,1.0,0.01,True,,,True
+6,7,Greedy + local search,44.2,1.0,0.02,True,,,True
+6,7,Simulated annealing,44.2,1.0,16.36,True,,,True
+6,7,Random sampling (same shots),44.2,1.0,0.18,True,,,True
+6,7,QAOA p=1,44.2,1.0,297.6,True,0.0391,2.5,True
+6,7,QAOA p=2,44.2,1.0,942.0,True,0.0488,3.1,True
+6,7,QAOA p=3,44.2,1.0,1379.5,True,0.0695,4.4,True
+6,8,Brute force (exact),36.0,1.0,0.17,True,,,True
+6,8,Fixed-time (keep current),74.8,0.7634,0.01,True,,,False
+6,8,Greedy (independent junctions),36.0,1.0,0.01,True,,,True
+6,8,Greedy + local search,36.0,1.0,0.03,True,,,True
+6,8,Simulated annealing,36.0,1.0,27.59,True,,,True
+6,8,Random sampling (same shots),36.0,1.0,0.31,True,,,True
+6,8,QAOA p=1,36.0,1.0,455.9,True,0.0447,2.9,True
+6,8,QAOA p=2,36.0,1.0,1108.2,True,0.0634,4.1,True
+6,8,QAOA p=3,36.0,1.0,1198.2,True,0.1027,6.6,True
+6,9,Brute force (exact),20.0,1.0,0.09,True,,,True
+6,9,Fixed-time (keep current),48.0,0.8982,0.01,True,,,False
+6,9,Greedy (independent junctions),83.4,0.7695,0.01,True,,,False
+6,9,Greedy + local search,20.0,1.0,0.03,True,,,True
+6,9,Simulated annealing,20.0,1.0,18.63,True,,,True
+6,9,Random sampling (same shots),20.0,1.0,0.19,True,,,True
+6,9,QAOA p=1,20.0,1.0,258.1,True,0.0585,3.7,True
+6,9,QAOA p=2,20.0,1.0,1080.8,True,0.0917,5.9,True
+6,9,QAOA p=3,20.0,1.0,1229.6,True,0.1628,10.4,True
+8,0,Brute force (exact),0.2,1.0,0.12,True,,,True
+8,0,Fixed-time (keep current),32.4,0.856,0.01,True,,,False
+8,0,Greedy (independent junctions),68.4,0.695,0.01,True,,,False
+8,0,Greedy + local search,0.2,1.0,0.08,True,,,True
+8,0,Simulated annealing,0.2,1.0,21.23,True,,,True
+8,0,Random sampling (same shots),0.2,1.0,0.22,True,,,True
+8,0,QAOA p=1,0.2,1.0,498.3,True,0.0276,7.1,True
+8,0,QAOA p=2,0.2,1.0,1119.3,True,0.0444,11.4,True
+8,0,QAOA p=3,0.2,1.0,1210.3,True,0.111,28.4,True
+8,1,Brute force (exact),58.0,1.0,0.13,True,,,True
+8,1,Fixed-time (keep current),373.4,0.1311,0.01,False,,,False
+8,1,Greedy (independent junctions),58.0,1.0,0.01,True,,,True
+8,1,Greedy + local search,58.0,1.0,0.03,True,,,True
+8,1,Simulated annealing,58.0,1.0,21.3,True,,,True
+8,1,Random sampling (same shots),58.0,1.0,0.21,True,,,True
+8,1,QAOA p=1,58.0,1.0,344.7,True,0.0109,2.8,True
+8,1,QAOA p=2,58.0,1.0,1122.0,True,0.0116,3.0,True
+8,1,QAOA p=3,58.0,1.0,1217.0,True,0.0121,3.1,True
+8,2,Brute force (exact),32.4,1.0,0.12,True,,,True
+8,2,Fixed-time (keep current),269.4,0.1759,0.01,False,,,False
+8,2,Greedy (independent junctions),68.0,0.8762,0.01,True,,,False
+8,2,Greedy + local search,68.0,0.8762,0.03,True,,,False
+8,2,Simulated annealing,32.4,1.0,21.28,True,,,True
+8,2,Random sampling (same shots),32.4,1.0,0.16,True,,,True
+8,2,QAOA p=1,32.4,1.0,309.9,True,0.0148,3.8,True
+8,2,QAOA p=2,32.4,1.0,1085.4,True,0.0176,4.5,True
+8,2,QAOA p=3,32.4,1.0,1367.5,True,0.0221,5.7,True
+8,3,Brute force (exact),39.8,1.0,0.16,True,,,True
+8,3,Fixed-time (keep current),119.8,0.7199,0.01,True,,,False
+8,3,Greedy (independent junctions),39.8,1.0,0.01,True,,,True
+8,3,Greedy + local search,39.8,1.0,0.03,True,,,True
+8,3,Simulated annealing,39.8,1.0,21.91,True,,,True
+8,3,Random sampling (same shots),39.8,1.0,0.2,True,,,True
+8,3,QAOA p=1,39.8,1.0,283.2,True,0.0113,2.9,True
+8,3,QAOA p=2,39.8,1.0,1118.9,True,0.0155,4.0,True
+8,3,QAOA p=3,39.8,1.0,1199.9,True,0.0199,5.1,True
+8,4,Brute force (exact),52.4,1.0,0.12,True,,,True
+8,4,Fixed-time (keep current),98.0,0.8892,0.01,True,,,False
+8,4,Greedy (independent junctions),53.8,0.9966,0.01,True,,,False
+8,4,Greedy + local search,53.8,0.9966,0.02,True,,,False
+8,4,Simulated annealing,52.4,1.0,20.81,True,,,True
+8,4,Random sampling (same shots),52.4,1.0,0.19,True,,,True
+8,4,QAOA p=1,52.4,1.0,254.1,True,0.0088,2.2,True
+8,4,QAOA p=2,52.4,1.0,1058.0,True,0.0095,2.4,True
+8,4,QAOA p=3,52.4,1.0,1217.8,True,0.0129,3.3,True
+8,5,Brute force (exact),30.4,1.0,0.19,True,,,True
+8,5,Fixed-time (keep current),85.0,0.8685,0.01,True,,,False
+8,5,Greedy (independent junctions),30.4,1.0,0.01,True,,,True
+8,5,Greedy + local search,30.4,1.0,0.02,True,,,True
+8,5,Simulated annealing,30.4,1.0,21.2,True,,,True
+8,5,Random sampling (same shots),30.4,1.0,0.2,True,,,True
+8,5,QAOA p=1,30.4,1.0,264.6,True,0.0102,2.6,True
+8,5,QAOA p=2,30.4,1.0,1130.3,True,0.0125,3.2,True
+8,5,QAOA p=3,30.4,1.0,1747.3,True,0.0159,4.1,True
+8,6,Brute force (exact),64.4,1.0,0.2,True,,,True
+8,6,Fixed-time (keep current),317.4,0.2324,0.02,False,,,False
+8,6,Greedy (independent junctions),79.8,0.9533,0.01,True,,,False
+8,6,Greedy + local search,79.8,0.9533,0.04,True,,,False
+8,6,Simulated annealing,64.4,1.0,40.32,True,,,True
+8,6,Random sampling (same shots),64.4,1.0,0.35,True,,,True
+8,6,QAOA p=1,64.4,1.0,368.1,True,0.0101,2.6,True
+8,6,QAOA p=2,64.4,1.0,1291.9,True,0.0102,2.6,True
+8,6,QAOA p=3,64.4,1.0,1267.7,True,0.017,4.4,True
+8,7,Brute force (exact),45.4,1.0,0.2,True,,,True
+8,7,Fixed-time (keep current),109.0,0.8149,0.01,True,,,False
+8,7,Greedy (independent junctions),45.4,1.0,0.01,True,,,True
+8,7,Greedy + local search,45.4,1.0,0.04,True,,,True
+8,7,Simulated annealing,45.4,1.0,33.78,True,,,True
+8,7,Random sampling (same shots),45.4,1.0,0.42,True,,,True
+8,7,QAOA p=1,45.4,1.0,307.2,True,0.0093,2.4,True
+8,7,QAOA p=2,45.4,1.0,1027.4,True,0.0105,2.7,True
+8,7,QAOA p=3,45.4,1.0,1227.9,True,0.0192,4.9,True
+8,8,Brute force (exact),70.4,1.0,0.16,True,,,True
+8,8,Fixed-time (keep current),80.4,0.9308,0.01,True,,,False
+8,8,Greedy (independent junctions),70.4,1.0,0.01,True,,,True
+8,8,Greedy + local search,70.4,1.0,0.03,True,,,True
+8,8,Simulated annealing,70.4,1.0,21.04,True,,,True
+8,8,Random sampling (same shots),70.4,1.0,0.17,True,,,True
+8,8,QAOA p=1,70.4,1.0,530.3,True,0.0135,3.4,True
+8,8,QAOA p=2,70.4,1.0,1350.1,True,0.0184,4.7,True
+8,8,QAOA p=3,70.4,1.0,1343.9,True,0.0544,13.9,True
+8,9,Brute force (exact),18.8,1.0,0.28,True,,,True
+8,9,Fixed-time (keep current),85.8,0.8495,0.02,True,,,False
+8,9,Greedy (independent junctions),89.2,0.8419,0.01,True,,,False
+8,9,Greedy + local search,18.8,1.0,0.06,True,,,True
+8,9,Simulated annealing,18.8,1.0,37.97,True,,,True
+8,9,Random sampling (same shots),18.8,1.0,0.31,True,,,True
+8,9,QAOA p=1,18.8,1.0,384.8,True,0.0148,3.8,True
+8,9,QAOA p=2,18.8,1.0,1160.3,True,0.0164,4.2,True
+8,9,QAOA p=3,18.8,1.0,1292.0,True,0.0304,7.8,True
+10,0,Brute force (exact),-2.0,1.0,0.21,True,,,True
+10,0,Fixed-time (keep current),397.6,0.0918,0.01,False,,,False
+10,0,Greedy (independent junctions),99.4,0.7695,0.01,True,,,False
+10,0,Greedy + local search,-2.0,1.0,0.05,True,,,True
+10,0,Simulated annealing,-2.0,1.0,27.15,True,,,True
+10,0,Random sampling (same shots),9.4,0.9741,0.3,True,,,False
+10,0,QAOA p=1,-2.0,1.0,432.5,True,0.0038,3.9,True
+10,0,QAOA p=2,-2.0,1.0,1882.9,True,0.0052,5.3,True
+10,0,QAOA p=3,-2.0,1.0,1651.0,True,0.0104,10.6,True
+10,1,Brute force (exact),44.4,1.0,0.25,True,,,True
+10,1,Fixed-time (keep current),175.8,0.4385,0.01,False,,,False
+10,1,Greedy (independent junctions),44.4,1.0,0.01,True,,,True
+10,1,Greedy + local search,44.4,1.0,0.03,True,,,True
+10,1,Simulated annealing,44.4,1.0,26.2,True,,,True
+10,1,Random sampling (same shots),44.4,1.0,0.25,True,,,True
+10,1,QAOA p=1,44.4,1.0,800.4,True,0.0058,6.0,True
+10,1,QAOA p=2,44.4,1.0,1259.9,True,0.0087,8.9,True
+10,1,QAOA p=3,44.4,1.0,1488.0,True,0.027,27.7,True
+10,2,Brute force (exact),18.8,1.0,0.24,True,,,True
+10,2,Fixed-time (keep current),379.4,0.1918,0.01,False,,,False
+10,2,Greedy (independent junctions),87.6,0.8458,0.01,True,,,False
+10,2,Greedy + local search,18.8,1.0,0.04,True,,,True
+10,2,Simulated annealing,18.8,1.0,28.39,True,,,True
+10,2,Random sampling (same shots),23.8,0.9888,0.24,True,,,False
+10,2,QAOA p=1,18.8,1.0,259.8,True,0.0032,3.3,True
+10,2,QAOA p=2,18.8,1.0,1234.9,True,0.0037,3.8,True
+10,2,QAOA p=3,18.8,1.0,1408.4,True,0.0052,5.3,True
+10,3,Brute force (exact),39.0,1.0,0.24,True,,,True
+10,3,Fixed-time (keep current),80.8,0.8119,0.01,True,,,False
+10,3,Greedy (independent junctions),39.0,1.0,0.01,True,,,True
+10,3,Greedy + local search,39.0,1.0,0.03,True,,,True
+10,3,Simulated annealing,39.0,1.0,27.13,True,,,True
+10,3,Random sampling (same shots),39.0,1.0,0.26,True,,,True
+10,3,QAOA p=1,39.0,1.0,521.1,True,0.0057,5.8,True
+10,3,QAOA p=2,39.0,1.0,1379.6,True,0.0111,11.4,True
+10,3,QAOA p=3,39.0,1.0,1549.1,True,0.0114,11.7,True
+10,4,Brute force (exact),31.6,1.0,0.35,True,,,True
+10,4,Fixed-time (keep current),417.2,0.1973,0.02,False,,,False
+10,4,Greedy (independent junctions),31.6,1.0,0.01,True,,,True
+10,4,Greedy + local search,31.6,1.0,0.05,True,,,True
+10,4,Simulated annealing,31.6,1.0,28.72,True,,,True
+10,4,Random sampling (same shots),31.6,1.0,0.24,True,,,True
+10,4,QAOA p=1,31.6,1.0,359.8,True,0.0027,2.8,True
+10,4,QAOA p=2,42.0,0.9784,1259.2,True,0.0031,3.2,False
+10,4,QAOA p=3,31.6,1.0,1448.7,True,0.0058,6.0,True
+10,5,Brute force (exact),4.8,1.0,0.21,True,,,True
+10,5,Fixed-time (keep current),61.0,0.8547,0.01,True,,,False
+10,5,Greedy (independent junctions),4.8,1.0,0.01,True,,,True
+10,5,Greedy + local search,4.8,1.0,0.03,True,,,True
+10,5,Simulated annealing,4.8,1.0,26.49,True,,,True
+10,5,Random sampling (same shots),9.6,0.9876,0.27,True,,,False
+10,5,QAOA p=1,4.8,1.0,493.8,True,0.0056,5.7,True
+10,5,QAOA p=2,4.8,1.0,1257.5,True,0.0067,6.8,True
+10,5,QAOA p=3,4.8,1.0,1412.5,True,0.0161,16.5,True
+10,6,Brute force (exact),31.4,1.0,0.21,True,,,True
+10,6,Fixed-time (keep current),57.6,0.8995,0.01,True,,,False
+10,6,Greedy (independent junctions),51.0,0.9248,0.01,True,,,False
+10,6,Greedy + local search,51.0,0.9248,0.03,True,,,False
+10,6,Simulated annealing,31.4,1.0,26.87,True,,,True
+10,6,Random sampling (same shots),39.4,0.9693,0.23,True,,,False
+10,6,QAOA p=1,31.4,1.0,688.5,True,0.0043,4.4,True
+10,6,QAOA p=2,31.4,1.0,1396.1,True,0.0069,7.1,True
+10,6,QAOA p=3,31.4,1.0,1462.0,True,0.0077,7.9,True
+10,7,Brute force (exact),36.6,1.0,0.2,True,,,True
+10,7,Fixed-time (keep current),416.4,0.174,0.01,False,,,False
+10,7,Greedy (independent junctions),54.0,0.9622,0.01,True,,,False
+10,7,Greedy + local search,41.4,0.9896,0.05,True,,,False
+10,7,Simulated annealing,36.6,1.0,26.66,True,,,True
+10,7,Random sampling (same shots),36.6,1.0,0.23,True,,,True
+10,7,QAOA p=1,36.6,1.0,386.8,True,0.0025,2.5,True
+10,7,QAOA p=2,36.6,1.0,1524.4,True,0.0028,2.8,True
+10,7,QAOA p=3,36.6,1.0,1661.7,True,0.0041,4.1,True
+10,8,Brute force (exact),36.4,1.0,0.2,True,,,True
+10,8,Fixed-time (keep current),185.8,0.3842,0.02,False,,,False
+10,8,Greedy (independent junctions),36.4,1.0,0.01,True,,,True
+10,8,Greedy + local search,36.4,1.0,0.03,True,,,True
+10,8,Simulated annealing,36.4,1.0,28.45,True,,,True
+10,8,Random sampling (same shots),36.4,1.0,0.34,True,,,True
+10,8,QAOA p=1,36.4,1.0,800.7,True,0.0111,11.4,True
+10,8,QAOA p=2,36.4,1.0,1309.0,True,0.0187,19.1,True
+10,8,QAOA p=3,36.4,1.0,1495.5,True,0.0635,65.0,True
+10,9,Brute force (exact),8.0,1.0,0.21,True,,,True
+10,9,Fixed-time (keep current),303.6,0.2628,0.01,False,,,False
+10,9,Greedy (independent junctions),104.8,0.7586,0.01,True,,,False
+10,9,Greedy + local search,8.0,1.0,0.05,True,,,True
+10,9,Simulated annealing,8.0,1.0,26.32,True,,,True
+10,9,Random sampling (same shots),8.0,1.0,0.22,True,,,True
+10,9,QAOA p=1,8.0,1.0,371.5,True,0.0033,3.4,True
+10,9,QAOA p=2,8.0,1.0,1215.1,True,0.0043,4.4,True
+10,9,QAOA p=3,8.0,1.0,1416.1,True,0.0084,8.6,True
+12,0,Brute force (exact),70.8,1.0,0.47,True,,,True
+12,0,Fixed-time (keep current),105.6,0.8956,0.02,True,,,False
+12,0,Greedy (independent junctions),107.6,0.8896,0.01,True,,,False
+12,0,Greedy + local search,86.0,0.9544,0.07,True,,,False
+12,0,Simulated annealing,70.8,1.0,30.86,True,,,True
+12,0,Random sampling (same shots),84.4,0.9592,0.29,True,,,False
+12,0,QAOA p=1,70.8,1.0,534.3,True,0.001,4.0,True
+12,0,QAOA p=2,71.6,0.9976,1779.0,True,0.0012,4.7,False
+12,0,QAOA p=3,70.8,1.0,2378.8,True,0.0013,5.5,True
+12,1,Brute force (exact),78.2,1.0,0.48,True,,,True
+12,1,Fixed-time (keep current),91.4,0.9455,0.02,True,,,False
+12,1,Greedy (independent junctions),79.6,0.9942,0.02,True,,,False
+12,1,Greedy + local search,79.6,0.9942,0.05,True,,,False
+12,1,Simulated annealing,78.2,1.0,32.1,True,,,True
+12,1,Random sampling (same shots),78.2,1.0,0.28,True,,,True
+12,1,QAOA p=1,78.2,1.0,1014.0,True,0.0015,6.3,True
+12,1,QAOA p=2,78.2,1.0,1951.2,True,0.0023,9.2,True
+12,1,QAOA p=3,78.2,1.0,2493.1,True,0.0028,11.6,True
+12,2,Brute force (exact),63.4,1.0,0.54,True,,,True
+12,2,Fixed-time (keep current),172.4,0.5374,0.02,False,,,False
+12,2,Greedy (independent junctions),68.4,0.9788,0.01,True,,,False
+12,2,Greedy + local search,63.4,1.0,0.05,True,,,True
+12,2,Simulated annealing,63.4,1.0,32.13,True,,,True
+12,2,Random sampling (same shots),63.4,1.0,0.29,True,,,True
+12,2,QAOA p=1,63.4,1.0,1060.9,True,0.0021,8.6,True
+12,2,QAOA p=2,63.4,1.0,1784.9,True,0.0034,13.9,True
+12,2,QAOA p=3,63.4,1.0,2321.6,True,0.0094,38.6,True
+12,3,Brute force (exact),64.2,1.0,0.48,True,,,True
+12,3,Fixed-time (keep current),120.8,0.7389,0.01,True,,,False
+12,3,Greedy (independent junctions),83.2,0.9124,0.01,True,,,False
+12,3,Greedy + local search,64.2,1.0,0.07,True,,,True
+12,3,Simulated annealing,64.2,1.0,32.77,True,,,True
+12,3,Random sampling (same shots),78.8,0.9327,0.3,True,,,False
+12,3,QAOA p=1,64.2,1.0,739.3,True,0.0018,7.3,True
+12,3,QAOA p=2,64.2,1.0,1735.3,True,0.0033,13.6,True
+12,3,QAOA p=3,64.2,1.0,2278.3,True,0.0035,14.3,True
+12,4,Brute force (exact),36.8,1.0,0.67,True,,,True
+12,4,Fixed-time (keep current),105.8,0.8241,0.05,True,,,False
+12,4,Greedy (independent junctions),67.2,0.9225,0.02,True,,,False
+12,4,Greedy + local search,67.2,0.9225,0.06,True,,,False
+12,4,Simulated annealing,36.8,1.0,46.39,True,,,True
+12,4,Random sampling (same shots),36.8,1.0,0.31,True,,,True
+12,4,QAOA p=1,36.8,1.0,690.5,True,0.0012,4.7,True
+12,4,QAOA p=2,45.8,0.9771,1841.8,True,0.0013,5.4,False
+12,4,QAOA p=3,36.8,1.0,2321.6,True,0.0028,11.7,True
+12,5,Brute force (exact),10.4,1.0,0.53,True,,,True
+12,5,Fixed-time (keep current),103.4,0.6947,0.01,True,,,False
+12,5,Greedy (independent junctions),10.4,1.0,0.01,True,,,True
+12,5,Greedy + local search,10.4,1.0,0.04,True,,,True
+12,5,Simulated annealing,10.4,1.0,31.31,True,,,True
+12,5,Random sampling (same shots),26.8,0.9462,0.26,True,,,False
+12,5,QAOA p=1,10.4,1.0,1019.0,True,0.003,12.4,True
+12,5,QAOA p=2,10.4,1.0,1832.6,True,0.0058,23.8,True
+12,5,QAOA p=3,10.4,1.0,2452.2,True,0.0161,65.9,True
+12,6,Brute force (exact),50.0,1.0,0.55,True,,,True
+12,6,Fixed-time (keep current),136.4,0.7612,0.01,True,,,False
+12,6,Greedy (independent junctions),95.0,0.8756,0.01,True,,,False
+12,6,Greedy + local search,86.6,0.8988,0.05,True,,,False
+12,6,Simulated annealing,50.0,1.0,43.34,True,,,True
+12,6,Random sampling (same shots),50.0,1.0,0.52,True,,,True
+12,6,QAOA p=1,54.2,0.9884,492.0,True,0.0007,2.8,False
+12,6,QAOA p=2,54.2,0.9884,1837.9,True,0.0008,3.4,False
+12,6,QAOA p=3,50.0,1.0,2165.7,True,0.0018,7.6,True
+12,7,Brute force (exact),18.2,1.0,0.52,True,,,True
+12,7,Fixed-time (keep current),134.4,0.7794,0.01,True,,,False
+12,7,Greedy (independent junctions),48.2,0.9431,0.01,True,,,False
+12,7,Greedy + local search,48.2,0.9431,0.04,True,,,False
+12,7,Simulated annealing,18.2,1.0,38.04,True,,,True
+12,7,Random sampling (same shots),24.8,0.9875,0.27,True,,,False
+12,7,QAOA p=1,21.2,0.9943,542.3,True,0.0009,3.5,False
+12,7,QAOA p=2,21.2,0.9943,1824.7,True,0.001,4.2,False
+12,7,QAOA p=3,18.2,1.0,2304.6,True,0.0013,5.2,True
+12,8,Brute force (exact),61.8,1.0,0.46,True,,,True
+12,8,Fixed-time (keep current),124.0,0.8141,0.01,True,,,False
+12,8,Greedy (independent junctions),62.4,0.9982,0.01,True,,,False
+12,8,Greedy + local search,62.4,0.9982,0.03,True,,,False
+12,8,Simulated annealing,61.8,1.0,30.66,True,,,True
+12,8,Random sampling (same shots),75.0,0.9605,0.22,True,,,False
+12,8,QAOA p=1,61.8,1.0,646.9,True,0.0012,5.0,True
+12,8,QAOA p=2,61.8,1.0,1761.7,True,0.0019,7.9,True
+12,8,QAOA p=3,61.8,1.0,2165.9,True,0.0021,8.6,True
+12,9,Brute force (exact),51.4,1.0,0.46,True,,,True
+12,9,Fixed-time (keep current),416.8,0.266,0.01,False,,,False
+12,9,Greedy (independent junctions),80.0,0.9425,0.01,True,,,False
+12,9,Greedy + local search,55.8,0.9912,0.06,True,,,False
+12,9,Simulated annealing,51.4,1.0,30.96,True,,,True
+12,9,Random sampling (same shots),55.8,0.9912,0.26,True,,,False
+12,9,QAOA p=1,51.4,1.0,372.0,True,0.0008,3.3,True
+12,9,QAOA p=2,51.4,1.0,1759.1,True,0.0009,3.6,True
+12,9,QAOA p=3,51.4,1.0,2569.0,True,0.0018,7.5,True

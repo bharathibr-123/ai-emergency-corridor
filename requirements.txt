@@ -6,3 +6,6 @@ alembic>=1.13
 pyjwt>=2.8
 prometheus-client>=0.20
 redis>=5.0
+numpy>=1.26
+scipy>=1.11
+qiskit>=1.2

@@ -97,6 +97,18 @@ class SensorObs(Base):
     __table_args__ = (Index("ix_sensor_kind_junction", "kind", "junction", "id"),)
 
 
+class OptimizerRun(Base):
+    """One comparison of QAOA against classical solvers (full result stored as JSON)."""
+    __tablename__ = "optimizer_runs"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    created_at: Mapped[float] = mapped_column(Float, default=time.time, index=True)
+    created_by: Mapped[str] = mapped_column(String(40))
+    junctions: Mapped[int] = mapped_column(Integer)
+    ambulances: Mapped[int] = mapped_column(Integer)
+    seed: Mapped[int] = mapped_column(Integer)
+    result_json: Mapped[str] = mapped_column(Text)
+
+
 class AuditLog(Base):
     """Append-only record of who did what (security-relevant actions)."""
     __tablename__ = "audit_log"
