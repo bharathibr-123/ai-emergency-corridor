@@ -1,88 +1,84 @@
-# 🚑 AI Emergency Mobility Orchestrator: Mysuru Digital Twin
+# 🚑 AI Emergency Mobility Orchestrator · Mysuru
 
-**Every red light an ambulance meets is a queue it has to wait behind. We clear the queue before the ambulance gets there.**
+[![CI](https://github.com/bharathibr-123/ai-emergency-corridor/actions/workflows/ci.yml/badge.svg)](https://github.com/bharathibr-123/ai-emergency-corridor/actions)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791) ![FastAPI](https://img.shields.io/badge/FastAPI-009688) ![License](https://img.shields.io/badge/license-MIT-green)
 
-A complete prototype of a city command-centre system that gets ambulances through Mysuru traffic faster:
-it predicts each ambulance's arrival at every junction, opens the green early enough for the red-light
-queue to drive away, coordinates up to five ambulances so they never get conflicting greens, sends each
-one to a different suitable hospital, and stores everything on a real backend.
+**An ambulance doesn't lose time at a red light. It loses time behind the queue the red light built.**
+This platform predicts when each ambulance reaches a junction and opens the green *early enough for the queue to drive
+away*, coordinates up to five ambulances, picks a different suitable hospital for each, and gives the cross street its
+green time back. Version 2 turns the prototype into a **deployable platform**: PostgreSQL, role-based login, audit
+trail, event bus, metrics and a container stack.
 
-> **Honest scope:** this is a software simulation (digital twin). Traffic, cameras, siren sensors, GPS and
-> signal controllers are simulated. No real signals are controlled. The backend security (signed tokens,
-> replay protection), database, API and live stream are real, working code.
+![Simulator](docs/img/simulator.png)
 
----
+> **Honest scope.** The city (traffic, signals, GPS) is a **digital-twin simulation**; no real signals are controlled.
+> The platform around it (auth, database, API, stream, observability) and the two perception modules in `vision/`
+> (camera queue counting, audio siren detection) are real code. Stage 2 (realistic traffic simulator, signal-controller
+> interface, benchmark) and stage 3 (trained ETA/queue models) are on the roadmap, not done.
 
-## Quick start
-
-### Option A: full project with backend (recommended for judging)
+## Run it
+**Development (SQLite, one command)**
 ```bash
-# Windows: double-click run.bat     macOS / Linux: ./run.sh
 pip install -r requirements.txt
-python -m uvicorn backend.main:app --port 8000
+python -m uvicorn app.main:app --port 8000        # or run.bat / ./run.sh
 ```
-Then open:
+The first start prints a generated admin password (or set `EMO_ADMIN_PASSWORD`). Open http://localhost:8000, sign in.
+
+**Production-style (PostgreSQL + Redis + Prometheus)**
+```bash
+cp .env.example .env        # fill in the secrets (commands are in the file)
+docker compose up --build   # add: --profile monitoring
+```
 | Page | URL |
 |---|---|
-| Simulator (main demo) | http://localhost:8000 |
-| Command-centre monitor (open on a second screen or phone) | http://localhost:8000/monitor.html |
-| Interactive API docs | http://localhost:8000/docs |
+| Simulator | `/` | 
+| Command-centre monitor | `/monitor.html` |
+| API docs | `/docs` |
+| Health / readiness / metrics | `/healthz` · `/readyz` · `/metrics` |
 
-The header shows **● BACKEND CONNECTED** when the simulator is talking to the server.
+Offline, no install, no login: open `standalone/orchestrator-standalone.html`.
 
-### Option B: no install, offline
-Double-click `standalone/orchestrator-standalone.html`. Everything in the simulation works; the
-header shows **BACKEND: OFFLINE DEMO** and nothing is stored on a server.
-
-### Run the tests
-```bash
-python -m pytest -q          # 13 backend tests: auth, forgery, replay, evidence upload, live stream …
-```
-
----
-
-## What to show in 5 minutes
-1. **🎬 Start full demo**: scripted, repeatable rush-hour scenario with 5 ambulances (A–E) to 5 hospitals.
-2. **🔍 Junction Lens** (below the map): red-light queue counted → ambulance predicted 1–2 junctions early →
-   early-green time calculated → queue drives away → lane empty → ambulance passes → payback green.
-3. **🔊 Voice + 🚨 siren**: junction loudspeaker announcements; the siren gets louder as the ambulance nears.
-4. **📱 Driver phone + 📸 enforcement camera**: drivers get "Move left"; those who don't are recorded.
-5. **🐘 City condition → Dasara** (or 🌧 Heavy rain): routes change around the procession and crowds.
-6. **⛔ Fake priority request**: denied locally *and* by the server ("invalid signature").
-7. **Mission report**: per-ambulance time saved, queues cleared, payback green, time-loss heatmap with
-   suggestions for the city, enforcement summary.
-8. **Monitor page**: the same mission live from the server: missions, verified requests, evidence.
-
-## Features
-| Area | What it does |
+## What makes it a platform
+| Area | Detail |
 |---|---|
-| Rush-hour traffic | ~800 vehicles: cars, two-wheelers, autos, buses, school buses, trucks, tankers, vans, bicycles, pedestrians |
-| Safe passage | Vehicles ahead pull over to the kerb and stop until the ambulance has passed; oncoming traffic slows and keeps left; while an ambulance crosses, every other approach holds at its stop line; the ambulance only enters a junction once no vehicle's path crosses its own |
-| Predictive queue release | Green opens early by `queue × learned discharge rate + start-up + clearance + safety` |
-| Self-calibrating junctions | Every early green measures the real discharge rate and updates that junction |
-| Payback green | Cross street gets extra green afterwards for the time it was held |
-| Multi-ambulance fleet | Up to 5 at once, conflict prediction, reroute or sequence, distinct hospitals |
-| Hospital choice | ETA, load, ICU, capability, risk; one hospital per ambulance |
-| Life-vs-City engine | Patient value vs cross-traffic cost decides natural / soft / full / defer |
-| Safety | All-red clearance, box-empty check, pedestrian protection, local safe mode on network loss |
-| City conditions | Dasara event mode (closures, crowds, diverted traffic) and heavy-rain mode (waterlogging) |
-| Enforcement | Camera snapshot + plate + delay caused (simulated evidence, no challan) |
-| Time-loss map | Where and why ambulances lost seconds, with fixes for the city |
-| Voice + siren | Speech-synthesis announcements; synthesised wail/yelp siren with distance volume |
-| Backend | FastAPI + SQLite, HMAC-SHA256 tokens, replay/freshness checks, evidence storage, WebSocket live stream |
+| Data | PostgreSQL (SQLAlchemy 2), Alembic migrations, indexed schema; SQLite for development |
+| Identity | scrypt passwords, password policy, lock-out, JWT; roles `viewer < operator < dispatcher < admin` + write-only `sensor` service accounts |
+| Trust model | users log in; **ambulances authenticate with HMAC-signed tokens** (signature, expiry, registry, active mission, freshness, replay nonce) |
+| Audit | every login, failed login, user change, dispatch, completion, evidence upload (`GET /api/audit`, admin) |
+| Scale | stateless workers, Redis pub/sub shares the live stream across them |
+| Operations | JSON logs with request IDs, Prometheus metrics, liveness/readiness probes, alert examples, runbook |
+| Delivery | non-root Docker image, compose stack, CI on SQLite **and** PostgreSQL + Redis, migrations-vs-models check |
 
-## Project layout
-```
-backend/            FastAPI server (main.py), security.py, database.py, config.py, data/*.json
-frontend/           index.html, monitor.html, css/styles.css, js/00…21-*.js (one file per module)
-standalone/         orchestrator-standalone.html (single offline file, built from frontend/)
-scripts/            build_standalone.py
-tests/              test_api.py (pytest)
-docs/               ARCHITECTURE.md, DEMO_GUIDE.md
-storage/            created at runtime: orchestrator.db, evidence images, server secret (not committed)
-```
-After editing anything in `frontend/`, run `python scripts/build_standalone.py` to refresh the offline file.
+![Monitor](docs/img/monitor.png)
 
-## Requirements
-Python 3.10+ and a modern browser (Chrome or Edge recommended for voice). Voice and siren need one click on
-the page first (browser autoplay rule).
+## The system itself
+Predictive queue release (`queue × learned discharge rate + start-up + clearance + safety`), self-calibrating junctions,
+payback green, 5-ambulance conflict handling, hospital choice, Life-vs-City decision engine, Dasara and rain modes,
+simulated enforcement evidence, time-loss map. Details and formulas: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+**Real sensors** (`pip install -r requirements-vision.txt`):
+```bash
+python -m vision.queue_counter  --demo --post http://localhost:8000 --user cam-j6     # password in EMO_SENSOR_PASSWORD
+python -m vision.siren_detector --demo --post http://localhost:8000 --user cam-j6
+```
+Create the `sensor` account first: `python -m scripts.create_user cam-j6 sensor`. On the built-in test footage the queue
+counter is exact for 0-8 cars and the siren detector separates siren from noise, horn and engine rumble; neither has been
+validated on real field recordings yet.
+
+## Verified (and what is not)
+| Checked | How |
+|---|---|
+| 24 tests pass on SQLite and on PostgreSQL 16; Redis bus test passes against a real Redis | `pytest` (see CI file for the same matrix) |
+| Alembic migration builds the schema on SQLite and PostgreSQL; models and migration agree | `alembic upgrade head`, `alembic check` |
+| Production mode boots with 2 workers on PostgreSQL and refuses weak secrets | manual run |
+| Small load check: 400 authenticated reads, 16 concurrent, 2 workers, PostgreSQL, same machine: ~145 req/s, p50 94 ms, p95 243 ms | informal, not a benchmark |
+| **Not yet verified:** Docker image build, the compose stack, the GitHub Actions run, Prometheus scraping, multi-worker live stream end to end | written but untested |
+
+## Roadmap
+1. **Realism:** SUMO traffic, signal-controller interface (NTCIP-style), A/B benchmark with confidence intervals.
+2. **AI:** trained ETA and queue-prediction models, real traffic video and siren recordings, published accuracy.
+3. Feed the live camera count into the simulator's flush-timing engine.
+
+Security design and limits: [docs/SECURITY.md](docs/SECURITY.md) · Runbook: [docs/OPERATIONS.md](docs/OPERATIONS.md)
+
+MIT licensed · built by [Bharathi B R](https://github.com/bharathibr-123)

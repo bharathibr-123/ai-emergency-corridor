@@ -1,5 +1,7 @@
 # Architecture
 
+> v2.0: the backend is now the `app/` package (SQLAlchemy on PostgreSQL or SQLite, JWT roles, event bus). The diagram below shows the logical flow; the platform section at the end lists what changed.
+
 ```
  ┌──────────────────────────── Browser: simulator (frontend/index.html) ───────────────────────────┐
  │ Digital twin: road network · ~800 vehicles · pedestrians · 20 signal controllers               │
@@ -62,3 +64,36 @@
 | Signal controller state machine | City ITMS / adaptive signal controller API |
 | Phone alert panel | Navigation-app / connected-driver notification |
 | Evidence card | Enforcement camera + e-challan workflow (with legal review) |
+
+
+## Real sensing layer (v1.1)
+`vision/` holds two **real** (not simulated) perception modules that feed the backend over REST:
+
+| Module | Method | Output |
+|---|---|---|
+| `vision/queue_counter.py` | Empty-road reference + lane-polygon difference (OpenCV), or YOLO vehicle detection with `--yolo` | queue length per junction -> `POST /api/sensors/queue` |
+| `vision/siren_detector.py` | 40 ms FFT frames: tonal peak in 500-1800 Hz that sweeps >= 250 Hz over 2 s (NumPy only) | siren yes/no + pitch -> `POST /api/sensors/siren` |
+
+The command-centre monitor shows the latest reading per junction (`GET /api/sensors/latest`). The simulator's own queue
+counts are still simulated; wiring the live camera count into the simulator's flush-timing engine is the next step.
+
+## Platform (v2.0)
+```
+ Browser simulator / monitor ──HTTPS + JWT──▶  API workers (FastAPI, N processes)
+ Sensor service accounts (vision/) ───────────▶   ├─ security.py   scrypt passwords · JWT · roles · ambulance HMAC tokens
+                                                  ├─ audit.py      append-only audit_log
+                                                  ├─ observability JSON logs · request IDs · /metrics (Prometheus)
+                                                  └─ eventbus.py   in-process, or Redis pub/sub across workers
+                                                       │                         │
+                                                PostgreSQL (SQLAlchemy,     Redis (live stream)
+                                                Alembic migrations)
+```
+| Concern | Design |
+|---|---|
+| Identity | scrypt-hashed passwords, password policy, lock-out after repeated failures, short-lived HS256 JWT; role and `active` flag are read from the database on every request, so disabling a user is immediate |
+| Authorisation | viewer < operator < dispatcher < admin, plus write-only `sensor` service accounts; WebSocket checks the same roles |
+| Device trust | Ambulance priority requests are *not* user logins: they carry an HMAC-signed emergency token (signature, expiry, registry, active mission, freshness, replay nonce) |
+| Audit | every login, failed login, user change, dispatch, completion and evidence upload is recorded with actor, IP and request ID |
+| Scale | stateless API workers; `EMO_REDIS_URL` shares the live stream between them; connection pooling and `pool_pre_ping` for PostgreSQL |
+| Operability | `/healthz` (liveness), `/readyz` (database + Redis), `/metrics`, JSON logs with request IDs, Alembic migrations checked in CI |
+| Fail-safe | production refuses to start with weak or missing secrets; slow WebSocket consumers drop old frames instead of blocking |

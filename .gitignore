@@ -1,0 +1,12 @@
+storage/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.env
+*.pt
+*.onnx
+*.db
+*.key
+.DS_Store

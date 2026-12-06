@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in · AI Emergency Mobility Orchestrator</title><link rel="icon" href="favicon.svg">
+<style>
+:root{--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--mute:#64748b;--line:#e2e8f0;--red:#dc2626}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#111a2e;--ink:#e2e8f0;--mute:#94a3b8;--line:#22304d}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
+form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px;width:min(380px,92vw)}
+h1{font-size:18px;margin:0 0 4px}p{color:var(--mute);margin:0 0 18px;font-size:13px}label{display:block;font-size:12px;color:var(--mute);margin:12px 0 4px}
+input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:inherit}
+button{margin-top:18px;width:100%;padding:11px;border:0;border-radius:8px;background:var(--red);color:#fff;font:600 15px system-ui;cursor:pointer}
+#err{color:var(--red);font-size:13px;min-height:18px;margin-top:10px}
+</style></head><body>
+<form id="f"><h1>🚑 Command-centre sign in</h1><p>Mysuru emergency mobility platform. Use the account your administrator created.</p>
+<label for="u">Username</label><input id="u" autocomplete="username" required>
+<label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required>
+<button>Sign in</button><div id="err" role="alert"></div></form>
+<script>
+document.getElementById('f').onsubmit=async e=>{e.preventDefault();const err=document.getElementById('err');err.textContent='';
+ try{const r=await fetch('api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u.value,password:p.value})});
+  const j=await r.json();if(!r.ok){err.textContent=j.detail||'Sign-in failed';return}
+  sessionStorage.setItem('emo_token',j.access_token);const n=new URLSearchParams(location.search).get('next')||'/';
+  location.href=n.startsWith('/')||n.startsWith('./')?n:'/'}catch(x){err.textContent='Server not reachable'}};
+</script></body></html>

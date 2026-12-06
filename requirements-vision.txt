@@ -1,0 +1,4 @@
+# Real sensing modules (vision/). ultralytics is optional: only needed for --yolo.
+numpy>=1.26
+opencv-python-headless>=4.9
+# ultralytics>=8.2

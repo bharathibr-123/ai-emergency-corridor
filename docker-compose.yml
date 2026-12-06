@@ -1,0 +1,30 @@
+# docker compose up --build            (copy .env.example to .env first)
+# docker compose --profile monitoring up   adds Prometheus on :9090
+services:
+  db:
+    image: postgres:16
+    environment: {POSTGRES_USER: emo, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set in .env}", POSTGRES_DB: emo}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U emo"], interval: 5s, retries: 10}
+  redis:
+    image: redis:7-alpine
+    healthcheck: {test: ["CMD", "redis-cli", "ping"], interval: 5s, retries: 10}
+  app:
+    build: .
+    ports: ["8000:8000"]
+    depends_on: {db: {condition: service_healthy}, redis: {condition: service_healthy}}
+    environment:
+      EMO_ENV: production
+      EMO_DATABASE_URL: "postgresql://emo:${POSTGRES_PASSWORD}@db:5432/emo"
+      EMO_REDIS_URL: redis://redis:6379/0
+      EMO_JWT_SECRET: "${EMO_JWT_SECRET:?set in .env}"
+      EMO_SIGNING_KEY: "${EMO_SIGNING_KEY:?set in .env}"
+      EMO_ADMIN_PASSWORD: "${EMO_ADMIN_PASSWORD:?set in .env}"
+      WORKERS: "2"
+    volumes: ["evidence:/data"]
+  prometheus:
+    profiles: [monitoring]
+    image: prom/prometheus:latest
+    volumes: ["./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["9090:9090"]
+volumes: {pgdata: {}, evidence: {}}

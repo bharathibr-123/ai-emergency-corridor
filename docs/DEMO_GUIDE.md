@@ -1,7 +1,7 @@
 # Demo guide and judge Q&A
 
 ## Before you present
-1. `run.bat` (Windows) or `./run.sh`, then open http://localhost:8000. Check **● BACKEND CONNECTED**.
+1. `run.bat` (Windows) or `./run.sh`. The first start prints a generated admin password in the log (or set `EMO_ADMIN_PASSWORD`). Open http://localhost:8000, sign in, and check **● BACKEND CONNECTED**.
 2. Open http://localhost:8000/monitor.html on a second screen or phone (same Wi-Fi: use the laptop's IP).
 3. Click anywhere on the page once so the browser allows sound. Keep "Voice assistant: Junction alerts" and "🚨 Siren sound" on.
 4. If the laptop is slow, set Traffic density to Heavy instead of Rush hour.

@@ -1,0 +1,14 @@
+groups:
+  - name: orchestrator
+    rules:
+      - alert: PriorityRequestsRejectedSpike
+        expr: rate(emo_priority_requests_total{result="rejected"}[5m]) > 0.5
+        for: 2m
+        annotations: {summary: "Many rejected signal-priority requests: possible forged or replayed traffic"}
+      - alert: LoginFailuresSpike
+        expr: rate(emo_auth_events_total{result=~"failed|locked"}[5m]) > 1
+        for: 5m
+        annotations: {summary: "Repeated failed logins: possible credential guessing"}
+      - alert: HighLatency
+        expr: histogram_quantile(0.95, rate(emo_http_request_seconds_bucket[5m])) > 1
+        for: 10m

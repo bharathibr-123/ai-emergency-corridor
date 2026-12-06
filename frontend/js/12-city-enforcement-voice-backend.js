@@ -87,13 +87,17 @@ function drawPhoneMark(){const s=Phone.sel;if(!s||!s.v||s.v.mode!=='road')return
 /* ---- Backend client: uses the FastAPI command-centre API when the page is served by it; offline otherwise ---- */
 const API={online:false,ws:null,mis:{},pend:{},evIdx:0,sentV:new Set(),lastWS:0,lastEv:0,lastStats:0,worldSent:false,
  async init(){if(location.protocol==='file:'){this.pill(false,'BACKEND: OFFLINE DEMO');return}
-  try{const r=await fetch('api/health',{cache:'no-store'});if(!r.ok)throw 0;this.online=true;this.pill(true);this.connect();log('sys','🖥 Connected to command-centre backend (FastAPI + SQLite): missions, signed tokens, evidence and live stream are now stored on the server')}
+  try{const r=await fetch('api/health',{cache:'no-store'});if(!r.ok)throw 0;
+   const me=await fetch('api/auth/me',{headers:this.h()});if(me.status===401){location.href='login.html?next='+encodeURIComponent(location.pathname);return}
+   const u=await me.json();if(!['dispatcher','admin'].includes(u.role)){this.pill(false,'BACKEND: NEEDS DISPATCHER ROLE (you are '+u.role+')');return}
+   this.online=true;this.pill(true);this.connect();log('sys','🖥 Signed in as '+u.username+' ('+u.role+'). Connected to the command-centre platform: missions, signed tokens, evidence and live stream are stored on the server')}
   catch(e){this.pill(false,'BACKEND: NOT REACHABLE')}},
  pill(on,t){const el=$('beStatus');if(!el)return;el.className='pill '+(on?'ok':'warn');el.textContent=on?'● BACKEND CONNECTED':'● '+t},
  reset(){this.mis={};this.pend={};this.evIdx=0;this.sentV=new Set();this.worldSent=false},
  nonce(){try{return crypto.randomUUID()}catch(e){return 'n'+Date.now()+Math.random().toString(36).slice(2)}},
- async post(path,body){if(!this.online)return null;try{const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();return r.ok?j:{error:j.detail||String(r.status)}}catch(e){return null}},
- connect(){try{const u=(location.protocol==='https:'?'wss://':'ws://')+location.host+location.pathname.replace(/[^/]*$/,'')+'ws/live?role=sim';const w=new WebSocket(u);w.onopen=()=>{this.ws=w;this.worldSent=false};w.onclose=()=>{this.ws=null;if(this.online)setTimeout(()=>this.connect(),3000)};w.onerror=()=>{}}catch(e){}},
+ h(){return {'Content-Type':'application/json','Authorization':'Bearer '+(sessionStorage.getItem('emo_token')||'')}},
+ async post(path,body){if(!this.online)return null;try{const r=await fetch(path,{method:'POST',headers:this.h(),body:JSON.stringify(body)});const j=await r.json();return r.ok?j:{error:j.detail||String(r.status)}}catch(e){return null}},
+ connect(){try{const u=(location.protocol==='https:'?'wss://':'ws://')+location.host+location.pathname.replace(/[^/]*$/,'')+'ws/live?role=sim&token='+encodeURIComponent(sessionStorage.getItem('emo_token')||'');const w=new WebSocket(u);w.onopen=()=>{this.ws=w;this.worldSent=false};w.onclose=()=>{this.ws=null;if(this.online)setTimeout(()=>this.connect(),3000)};w.onerror=()=>{}}catch(e){}},
  tick(){if(!this.online||replay)return;const now=performance.now();
   for(const a of ambs){if(!a.route||a.state==='ready'||this.mis[a.id]||this.pend[a.id])continue;this.pend[a.id]=1;const site=nodes[a.route.nodes[0]];
    this.post('api/dispatch',{vehicle_id:a.vid,incident_type:a.pat?a.pat.cond:'General',severity:a.prio,site:site?site.code+' '+(site.name||''):'',hospital:HOSP[a.hosp].name,city_condition:City.mode}).then(r=>{this.pend[a.id]=0;

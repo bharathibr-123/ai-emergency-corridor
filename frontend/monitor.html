@@ -36,15 +36,18 @@ table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;colo
   <section class="card"><h2>SERVER STATISTICS</h2><div class="kpis" id="kpis"></div><h2>LIVE FLEET</h2><table><thead><tr><th>Unit</th><th>Status</th><th>Next</th><th>ETA</th><th>Hospital</th></tr></thead><tbody id="fleet"><tr><td colspan="5" class="empty">Waiting for the simulator. Open the simulator in another tab and press Create emergency.</td></tr></tbody></table></section>
   <section class="card"><h2>SIGNAL-PRIORITY REQUESTS VERIFIED BY THE SERVER</h2><table><thead><tr><th>Time</th><th>Vehicle</th><th>Junction</th><th>Result</th></tr></thead><tbody id="reqs"></tbody></table></section>
   <section class="card"><h2>MISSIONS (DATABASE)</h2><table><thead><tr><th>#</th><th>Vehicle</th><th>Incident</th><th>Hospital</th><th>Status</th><th>Saved</th></tr></thead><tbody id="mis"></tbody></table></section>
+  <section class="card"><h2>REAL SENSOR FEED · CAMERA QUEUE COUNT + AUDIO SIREN DETECTION</h2><table><thead><tr><th>Junction</th><th>Sensor</th><th>Reading</th><th>Confidence</th><th>Source</th></tr></thead><tbody id="sens"><tr><td colspan="5" class="empty">No sensor data yet. Run <code>python -m vision.queue_counter --demo --post http://localhost:8000</code></td></tr></tbody></table></section>
   <section class="card wide"><h2>ENFORCEMENT EVIDENCE · SIMULATED, NO CHALLAN ISSUED</h2><div class="ev" id="ev"><span class="empty">No violations stored yet.</span></div></section>
 </main>
 <script>
+const TOKEN=sessionStorage.getItem('emo_token');if(!TOKEN)location.href='login.html?next=/monitor.html';
+const authFetch=(u,o={})=>fetch(u,{...o,headers:{...(o.headers||{}),Authorization:'Bearer '+TOKEN}}).then(r=>{if(r.status===401){sessionStorage.removeItem('emo_token');location.href='login.html?next=/monitor.html'}return r});
 const $=id=>document.getElementById(id);let world=null,snap=null;
 const fmt=s=>s==null?'—':(s>=60?Math.floor(s/60)+' min '+Math.round(s%60)+' s':Math.round(s)+' s');
 const tm=t=>new Date(t*1000).toLocaleTimeString();
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-fetch('/api/world').then(r=>r.json()).then(w=>{world=w;draw()});
-function connect(){const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws/live?role=monitor');
+authFetch('/api/world').then(r=>r.json()).then(w=>{world=w;draw()});
+function connect(){const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws/live?role=monitor&token='+encodeURIComponent(TOKEN));
  ws.onopen=()=>{$('ws').className='pill ok';$('ws').textContent='● STREAM: LIVE'};
  ws.onclose=()=>{$('ws').className='pill bad';$('ws').textContent='● STREAM: RECONNECTING';setTimeout(connect,2000)};
  ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.type!=='snapshot')return;snap=m;snap.at=Date.now();fleet();draw()}}
@@ -58,13 +61,17 @@ function draw(){const c=$('map'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.
   for(const a of snap.ambs){x.fillStyle=a.color;x.beginPath();x.arc(a.x,a.y,a.state==='arrived'?7:11,0,7);x.fill();x.fillStyle='#fff';x.font='800 12px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(a.id,a.x,a.y+.5);x.textAlign='left';x.textBaseline='alphabetic'}}
  x.fillStyle='#64748b';x.font='12px sans-serif';x.fillText('● green ring = emergency green · amber = clearing · blue = scheduled · dashed amber road = closed',14,c.height-12)}
 async function poll(){try{
- const st=await (await fetch('/api/stats')).json();$('sim').className='pill '+(st.simulator_connected?'ok':'');$('sim').textContent='SIMULATOR: '+(st.simulator_connected?'CONNECTED':'NOT CONNECTED');
+ const st=await (await authFetch('/api/stats')).json();$('sim').className='pill '+(st.simulator_connected?'ok':'');$('sim').textContent='SIMULATOR: '+(st.simulator_connected?'CONNECTED':'NOT CONNECTED');
  $('kpis').innerHTML=[['Missions',st.missions_total],['Completed',st.missions_completed],['Time saved',fmt(st.time_saved_total_s)],['Requests ✓',st.priority_requests_accepted],['Requests ✗',st.priority_requests_rejected],['Violations',st.violations]].map(([k,v])=>`<div class="kpi"><span>${k}</span><b>${v}</b></div>`).join('');
- const rq=await (await fetch('/api/priority-requests?limit=14')).json();$('reqs').innerHTML=rq.length?rq.map(r=>`<tr><td>${tm(r.created_at)}</td><td>${esc(r.vehicle_id)}</td><td>${esc(r.junction)}</td><td>${r.accepted?'<span class="ok">✓ ACCEPTED</span>':'<span class="no">✗ '+esc(r.reason)+'</span>'}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">None yet.</td></tr>';
- const ms=await (await fetch('/api/missions?limit=12')).json();$('mis').innerHTML=ms.length?ms.map(m=>`<tr><td>${m.id}</td><td>${esc(m.vehicle_id)}</td><td>${esc(m.incident_type)} · ${esc(m.severity)}</td><td>${esc(m.hospital)}</td><td>${m.status==='COMPLETED'?'<span class="ok">COMPLETED</span>':esc(m.status)}</td><td>${m.report&&m.report.saved_s!=null?fmt(m.report.saved_s):'—'}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">None yet.</td></tr>';
- const ev=await (await fetch('/api/violations?limit=12')).json();if(ev.length)$('ev').innerHTML=ev.map(v=>`<div>${v.image_url?`<img src="${v.image_url}" alt="evidence ${esc(v.plate)}">`:''}<p><b>${esc(v.plate)}</b> · ${esc(v.vehicle_type)}<br>Blocked Ambulance ${esc(v.ambulance)} near ${esc(v.junction)} · ${v.delay_s} s</p></div>`).join('');
+ const rq=await (await authFetch('/api/priority-requests?limit=14')).json();$('reqs').innerHTML=rq.length?rq.map(r=>`<tr><td>${tm(r.created_at)}</td><td>${esc(r.vehicle_id)}</td><td>${esc(r.junction)}</td><td>${r.accepted?'<span class="ok">✓ ACCEPTED</span>':'<span class="no">✗ '+esc(r.reason)+'</span>'}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">None yet.</td></tr>';
+ const ms=await (await authFetch('/api/missions?limit=12')).json();$('mis').innerHTML=ms.length?ms.map(m=>`<tr><td>${m.id}</td><td>${esc(m.vehicle_id)}</td><td>${esc(m.incident_type)} · ${esc(m.severity)}</td><td>${esc(m.hospital)}</td><td>${m.status==='COMPLETED'?'<span class="ok">COMPLETED</span>':esc(m.status)}</td><td>${m.report&&m.report.saved_s!=null?fmt(m.report.saved_s):'—'}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">None yet.</td></tr>';
+ const ev=await (await authFetch('/api/violations?limit=12')).json();if(ev.length)$('ev').innerHTML=ev.map(v=>`<div>${v.image_url?`<img src="${v.image_url}?t=${encodeURIComponent(TOKEN)}" alt="evidence ${esc(v.plate)}">`:''}<p><b>${esc(v.plate)}</b> · ${esc(v.vehicle_type)}<br>Blocked Ambulance ${esc(v.ambulance)} near ${esc(v.junction)} · ${v.delay_s} s</p></div>`).join('');
 }catch(e){}}
 poll();setInterval(poll,3000);setInterval(()=>{if(snap&&Date.now()-snap.at>4000){$('ws').textContent='● STREAM: WAITING FOR SIMULATOR'}},2000);
+
+async function sensors(){try{const r=await (await authFetch('/api/sensors/latest')).json();if(!r.length)return;
+ $('sens').innerHTML=r.map(x=>`<tr><td>${esc(x.junction)}</td><td>${x.kind==='queue'?'🚗 Camera queue':'🔊 Siren audio'}</td><td>${x.kind==='queue'?x.value+' vehicles':(x.value?'<span class="ok">SIREN DETECTED</span> '+esc(x.detail):'none')}</td><td>${Math.round(x.confidence*100)}%</td><td>${esc(x.source)}</td></tr>`).join('')}catch(e){}}
+sensors();setInterval(sensors,2000);
 </script>
 </body>
 </html>
