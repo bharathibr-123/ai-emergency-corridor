@@ -1,0 +1,284 @@
+{
+ "note": "Simulated Mysuru road layout (junction names are real, geometry is simplified).",
+ "width": 1100,
+ "height": 750,
+ "junctions": [
+  {
+   "code": "J1",
+   "name": "Hebbal Circle",
+   "x": 80,
+   "y": 90
+  },
+  {
+   "code": "J2",
+   "name": "Metagalli Jn",
+   "x": 320,
+   "y": 90
+  },
+  {
+   "code": "J3",
+   "name": "Yadavagiri Jn",
+   "x": 560,
+   "y": 90
+  },
+  {
+   "code": "J4",
+   "name": "Kalyanagiri Jn",
+   "x": 790,
+   "y": 90
+  },
+  {
+   "code": "J5",
+   "name": "Bannimantap Jn",
+   "x": 1020,
+   "y": 90
+  },
+  {
+   "code": "J6",
+   "name": "Vijayanagar Jn",
+   "x": 80,
+   "y": 290
+  },
+  {
+   "code": "J7",
+   "name": "Gokulam Jn",
+   "x": 320,
+   "y": 290
+  },
+  {
+   "code": "J8",
+   "name": "Railway Station Jn",
+   "x": 560,
+   "y": 290
+  },
+  {
+   "code": "J9",
+   "name": "Gandhi Square",
+   "x": 790,
+   "y": 290
+  },
+  {
+   "code": "J10",
+   "name": "Tilaknagar Jn",
+   "x": 1020,
+   "y": 290
+  },
+  {
+   "code": "J11",
+   "name": "Bogadi Jn",
+   "x": 80,
+   "y": 470
+  },
+  {
+   "code": "J12",
+   "name": "Jayalakshmipuram Jn",
+   "x": 320,
+   "y": 470
+  },
+  {
+   "code": "J13",
+   "name": "Lakshmipuram Jn",
+   "x": 560,
+   "y": 470
+  },
+  {
+   "code": "J14",
+   "name": "Hardinge Circle",
+   "x": 790,
+   "y": 470
+  },
+  {
+   "code": "J15",
+   "name": "Nazarbad Jn",
+   "x": 1020,
+   "y": 470
+  },
+  {
+   "code": "J16",
+   "name": "Kuvempunagar Jn",
+   "x": 80,
+   "y": 660
+  },
+  {
+   "code": "J17",
+   "name": "Saraswathipuram Jn",
+   "x": 320,
+   "y": 660
+  },
+  {
+   "code": "J18",
+   "name": "Ramaswamy Circle",
+   "x": 560,
+   "y": 660
+  },
+  {
+   "code": "J19",
+   "name": "Chamundi Hill Rd Jn",
+   "x": 790,
+   "y": 660
+  },
+  {
+   "code": "J20",
+   "name": "Siddharthanagar Jn",
+   "x": 1020,
+   "y": 660
+  }
+ ],
+ "roads": [
+  {
+   "from": "J1",
+   "to": "J2",
+   "name": "Hunsur Road"
+  },
+  {
+   "from": "J2",
+   "to": "J3",
+   "name": "Hunsur Road"
+  },
+  {
+   "from": "J3",
+   "to": "J4",
+   "name": "Hunsur Road"
+  },
+  {
+   "from": "J4",
+   "to": "J5",
+   "name": "Hunsur Road"
+  },
+  {
+   "from": "J6",
+   "to": "J7",
+   "name": "Kalidasa Road"
+  },
+  {
+   "from": "J7",
+   "to": "J8",
+   "name": "Kalidasa Road"
+  },
+  {
+   "from": "J8",
+   "to": "J9",
+   "name": "Kalidasa Road"
+  },
+  {
+   "from": "J9",
+   "to": "J10",
+   "name": "Kalidasa Road"
+  },
+  {
+   "from": "J11",
+   "to": "J12",
+   "name": "Ashoka Road"
+  },
+  {
+   "from": "J12",
+   "to": "J13",
+   "name": "Ashoka Road"
+  },
+  {
+   "from": "J13",
+   "to": "J14",
+   "name": "Ashoka Road"
+  },
+  {
+   "from": "J14",
+   "to": "J15",
+   "name": "Ashoka Road"
+  },
+  {
+   "from": "J16",
+   "to": "J17",
+   "name": "Chamundi Hill Road"
+  },
+  {
+   "from": "J17",
+   "to": "J18",
+   "name": "Chamundi Hill Road"
+  },
+  {
+   "from": "J18",
+   "to": "J19",
+   "name": "Chamundi Hill Road"
+  },
+  {
+   "from": "J19",
+   "to": "J20",
+   "name": "Chamundi Hill Road"
+  },
+  {
+   "from": "J1",
+   "to": "J6",
+   "name": "Outer Ring Road"
+  },
+  {
+   "from": "J6",
+   "to": "J11",
+   "name": "Outer Ring Road"
+  },
+  {
+   "from": "J11",
+   "to": "J16",
+   "name": "Outer Ring Road"
+  },
+  {
+   "from": "J2",
+   "to": "J7",
+   "name": "Vani Vilas Road"
+  },
+  {
+   "from": "J7",
+   "to": "J12",
+   "name": "Vani Vilas Road"
+  },
+  {
+   "from": "J12",
+   "to": "J17",
+   "name": "Vani Vilas Road"
+  },
+  {
+   "from": "J3",
+   "to": "J8",
+   "name": "Sayyaji Rao Road"
+  },
+  {
+   "from": "J8",
+   "to": "J13",
+   "name": "Sayyaji Rao Road"
+  },
+  {
+   "from": "J13",
+   "to": "J18",
+   "name": "Sayyaji Rao Road"
+  },
+  {
+   "from": "J4",
+   "to": "J9",
+   "name": "JLB Road"
+  },
+  {
+   "from": "J9",
+   "to": "J14",
+   "name": "JLB Road"
+  },
+  {
+   "from": "J14",
+   "to": "J19",
+   "name": "JLB Road"
+  },
+  {
+   "from": "J5",
+   "to": "J10",
+   "name": "Bannur Road"
+  },
+  {
+   "from": "J10",
+   "to": "J15",
+   "name": "Bannur Road"
+  },
+  {
+   "from": "J15",
+   "to": "J20",
+   "name": "Bannur Road"
+  }
+ ]
+}

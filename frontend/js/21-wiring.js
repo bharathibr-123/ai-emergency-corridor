@@ -1,0 +1,52 @@
+'use strict';
+/* ================= 16. WIRING ================= */
+Object.entries(SCN).forEach(([k,s])=>{const o=document.createElement('option');o.value=k;o.textContent=s.name;$('scn').appendChild(o)});
+for(let j=0;j<NJ;j++){const o=document.createElement('option');o.value=j;o.textContent=`${nodes[j].code} ${nodes[j].name}`;$('site').appendChild(o)}
+{const o=document.createElement('option');o.value='auto';o.textContent='AI: best ETA × capacity (recommended)';$('dest').appendChild(o);HOSP.forEach((h,i)=>{const p=document.createElement('option');p.value=i;p.textContent=h.name;$('dest').appendChild(p)})}
+function applyScnDefaults(){const s=SCN[$('scn').value];$('site').value=s.site;$('etype').value=s.etype}
+$('scn').onchange=()=>{applyScnDefaults();resetAll()};
+$('site').onchange=$('etype').onchange=()=>{refreshRec();updateUI(lastSnap,false,true)};
+$('spd').onchange=()=>{mult=+$('spd').value};
+$('cityMode').onchange=()=>{const m=$('cityMode').value;if(mission.state==='STANDBY'&&!demo)resetAll();else City.set(m,true)};
+$('voiceSel').onchange=()=>{Voice.mode=$('voiceSel').value;if(Voice.mode==='off'){try{speechSynthesis.cancel()}catch(e){}Voice.q=[];$('vTick').classList.add('hide')}else Voice.say('Voice assistant on. Junction alerts enabled.',3)};
+$('tHeat').onchange=()=>{HEAT=$('tHeat').checked};
+$('tSirenSnd').onchange=()=>{Siren.on=$('tSirenSnd').checked;if(Siren.on)Siren.start()};
+Voice.init();API.init();
+$('lensPins').onclick=e=>{const b=e.target.closest('button');if(!b)return;lensPin=b.dataset.id||null;lensSel=null;lensPinHTML=''};
+$('bStart').onclick=()=>{if(judge)setJudge(false);startMission();setTab('track');const k=+$('nAmb').value;mission.extra={left:k-1,next:simT+10};updButtons()};
+$('bPause').onclick=()=>{if(replay)return;paused=!paused;$('bPause').textContent=paused?'RESUME':'PAUSE';log('sys',paused?'Simulation paused':'Simulation resumed')};
+$('bReset').onclick=()=>{closeModal();demo=null;$('narrN').textContent='LIVE';$('narrT').textContent='Digital twin running. Press 🚨 Create emergency or 🎬 Start full demo.';resetAll();refreshRec()};
+$('bDemo').onclick=()=>startDemo();
+$('bJam').onclick=()=>trafficJam();
+$('bNet').onclick=()=>{if(Net.online){Net.fail();WhatIf.netT=simT}else{Net.restore();WhatIf.netT=null}updButtons()};
+$('bAmb2').onclick=()=>{const r=dispatchAmb();if(!r)log('sys','No more ambulances available (max 5)');else focusTab('fleet');updButtons()};
+$('bCross').onclick=()=>{const r=addSecond();if(!r)log('sys','Crossing ambulance could not be placed: Ambulance A is too close to the hospital');else focusTab('fleet');updButtons()};
+$('dens').onchange=()=>{if(mission.state==='STANDBY'){resetAll();refreshRec()}else log('sys','Traffic density applies on the next reset / mission')};
+$('bSpoof').onclick=()=>{spoofTest();if(API.online)API.post('api/priority-request',{token:'eyJ2aWQiOiJLQS0wOS1NWC00NDcxIn0.forged-signature',junction:'J12',eta_s:30,ts_ms:Date.now(),nonce:API.nonce()}).then(r=>{if(r)log('auth',`🖥 Server check of the fake request: REJECTED, ${r.reason||r.error}`)})};
+$('bDet').onclick=()=>{const a=ambs[selAmb]&&ambs[selAmb].state==='enroute'?ambs[selAmb]:ambs[0];if(!deteriorate(a))log('pat','Deterioration already in progress')};
+$('cityk').onchange=()=>{KSENS=+$('cityk').value;log('dec',`City sensitivity set to ${$('cityk').selectedOptions[0].text} (patient weight K × ${KSENS})`)};
+$('tGhost').onchange=e=>{GHOSTS=e.target.checked;if(!GHOSTS)ghosts=[]};
+$('tSiren').onchange=e=>{SIREN=e.target.checked;log('wave',`Virtual siren ${SIREN?'enabled':'disabled'}`)};
+$('tAuto').onchange=e=>{autoFocus=e.target.checked};
+$('bDest').onclick=()=>{const a=ambs[0];if(!a||a.state!=='enroute')return;const dv=$('dest').value;let hi;if(dv==='auto'){const n=a.route.nodes;const rc=recommend(n[a.ei+1],mission.etype,n[a.ei],a);hi=rc.best?rc.best.i:a.hosp}else hi=+dv;if(hi===a.hosp){log('route',`Destination unchanged (${HOSP[hi].name} already selected)`);return}a.pendingDest=hi;a.lastRR=-9;log('route',`Dispatcher changed destination → ${HOSP[hi].name}. Recalculating`)};
+$('bReplay').onclick=startReplay;
+$('rPlay').onclick=()=>{if(!replay)return;if(replay.f>=rec.frames.length-1)replay.f=0;replay.playing=!replay.playing};
+$('rRestart').onclick=()=>{if(!replay)return;replay.f=0;replay.playing=true};
+$('rSeek').oninput=e=>{if(replay){replay.f=+e.target.value;replay.playing=false}};
+$('rExit').onclick=()=>{exitReplay();lastXaiKey=null};
+$('tFollow').onchange=e=>follow=e.target.checked;
+$('tTraffic').onchange=e=>showTraffic=e.target.checked;
+$('ambTabs').onclick=e=>{const b=e.target.closest('button');if(b){selAmb=+b.dataset.i;updateUI(curS(),!!replay,true)}};
+$('tabbar').onclick=e=>{const b=e.target.closest('.tb');if(b)setTab(b.dataset.p)};
+$('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
+$('bWhatIf').onclick=()=>{lastWiKey=null;renderWhatIf();$('wimodal').classList.remove('hide')};
+$('wiClose').onclick=()=>$('wimodal').classList.add('hide');
+$('wimodal').onclick=e=>{if(e.target.id==='wimodal')$('wimodal').classList.add('hide')};
+$('wigrid').onclick=e=>{const b=e.target.closest('.wib');if(!b||b.disabled)return;WhatIf.run(b.dataset.k);lastWiKey=null;renderWhatIf();setTimeout(()=>$('wimodal').classList.add('hide'),700)};
+$('bJudge').onclick=()=>setJudge(!judge);$('bJudgeExit').onclick=()=>setJudge(false);
+$('bArch').onclick=()=>{$('live').classList.add('hide');$('arch').classList.remove('hide');window.scrollTo(0,0)};
+$('bArchBack').onclick=()=>{$('arch').classList.add('hide');$('live').classList.remove('hide');resize()};
+window.addEventListener('resize',resize);
+commReset();drawStatic();resize();applyScnDefaults();resetAll('demo');refreshRec();
+window.__sim={fleet:()=>Fleet,ghosts:()=>ghosts,gm:()=>ghostMetrics(),get simT(){return simT},ambs:()=>ambs,ctrls:()=>ctrls,events:()=>events,stats:()=>stats,conflicts:()=>conflicts,demo:()=>demo,setMult:m=>mult=m,xai:()=>xaiList,clear:()=>Clear,whatif:k=>WhatIf.run(k),mission:()=>mission,peds:()=>peds,veh:()=>veh,ev:s=>eval(s)};
+requestAnimationFrame(frame);

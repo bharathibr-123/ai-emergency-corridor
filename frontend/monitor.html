@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Command Centre Monitor · AI Emergency Mobility Orchestrator</title>
+<style>
+:root{--ink:#0f172a;--mute:#64748b;--line:#e2e8f0;--soft:#f8fafc;--green:#12a150;--red:#d92d20;--amber:#d98a00;--blue:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,Segoe UI,Inter,Roboto,sans-serif;background:#eef2f6;color:var(--ink)}
+header{display:flex;align-items:center;gap:14px;padding:14px 20px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:17px;margin:0;letter-spacing:.02em}header small{color:var(--mute)}
+.pill{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--mute)}
+.pill.ok{background:#e9f8ef;color:#0b7a3c;border-color:#bfe6cf}.pill.bad{background:#fdecea;color:#b42318;border-color:#f6c3bd}
+a.btn{margin-left:auto;font-size:12px;font-weight:700;color:#fff;background:var(--ink);padding:7px 12px;border-radius:8px;text-decoration:none}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:14px;padding:14px 20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.card h2{font-size:12px;letter-spacing:.06em;color:var(--mute);margin:0 0 10px}
+canvas{width:100%;aspect-ratio:1180/760;display:block;border-radius:10px;background:#f1f5f9}
+table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;color:var(--mute);font-size:10.5px;letter-spacing:.05em;padding:6px 6px;border-bottom:1px solid var(--line)}td{padding:7px 6px;border-bottom:1px solid #f1f5f9;vertical-align:top}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.kpi{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 10px}.kpi b{display:block;font-size:20px}.kpi span{font-size:10.5px;color:var(--mute);font-weight:700}
+.ev{display:flex;gap:10px;overflow-x:auto}.ev div{flex:0 0 180px;font-size:11px;border:1px solid #fecaca;border-radius:8px;overflow:hidden;background:#fff7f7}.ev img{width:100%;display:block}.ev p{margin:5px 7px}
+.ok{color:var(--green);font-weight:700}.no{color:var(--red);font-weight:700}.empty{color:var(--mute);font-size:12px}
+.wide{grid-column:1/-1}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+</style>
+<link rel="icon" href="favicon.svg">
+</head>
+<body>
+<header>
+  <div><h1>🖥 COMMAND CENTRE MONITOR</h1><small>Live fleet stream from the backend (WebSocket) · stored missions, priority checks and evidence (SQLite)</small></div>
+  <span class="pill" id="ws">● STREAM: CONNECTING</span><span class="pill" id="sim">SIMULATOR: —</span><span class="pill" id="clock">—</span>
+  <a class="btn" href="/" target="_blank">Open simulator ↗</a>
+</header>
+<main>
+  <section class="card"><h2>LIVE MAP · AMBULANCES AND SIGNAL STATE</h2><canvas id="map" width="1180" height="760"></canvas></section>
+  <section class="card"><h2>SERVER STATISTICS</h2><div class="kpis" id="kpis"></div><h2>LIVE FLEET</h2><table><thead><tr><th>Unit</th><th>Status</th><th>Next</th><th>ETA</th><th>Hospital</th></tr></thead><tbody id="fleet"><tr><td colspan="5" class="empty">Waiting for the simulator. Open the simulator in another tab and press Create emergency.</td></tr></tbody></table></section>
+  <section class="card"><h2>SIGNAL-PRIORITY REQUESTS VERIFIED BY THE SERVER</h2><table><thead><tr><th>Time</th><th>Vehicle</th><th>Junction</th><th>Result</th></tr></thead><tbody id="reqs"></tbody></table></section>
+  <section class="card"><h2>MISSIONS (DATABASE)</h2><table><thead><tr><th>#</th><th>Vehicle</th><th>Incident</th><th>Hospital</th><th>Status</th><th>Saved</th></tr></thead><tbody id="mis"></tbody></table></section>
+  <section class="card wide"><h2>ENFORCEMENT EVIDENCE · SIMULATED, NO CHALLAN ISSUED</h2><div class="ev" id="ev"><span class="empty">No violations stored yet.</span></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let world=null,snap=null;
+const fmt=s=>s==null?'—':(s>=60?Math.floor(s/60)+' min '+Math.round(s%60)+' s':Math.round(s)+' s');
+const tm=t=>new Date(t*1000).toLocaleTimeString();
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+fetch('/api/world').then(r=>r.json()).then(w=>{world=w;draw()});
+function connect(){const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws/live?role=monitor');
+ ws.onopen=()=>{$('ws').className='pill ok';$('ws').textContent='● STREAM: LIVE'};
+ ws.onclose=()=>{$('ws').className='pill bad';$('ws').textContent='● STREAM: RECONNECTING';setTimeout(connect,2000)};
+ ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.type!=='snapshot')return;snap=m;snap.at=Date.now();fleet();draw()}}
+connect();
+function fleet(){const s=snap;$('clock').textContent=`SIM ${s.clock} · ${s.city.toUpperCase()} · NET ${s.net}`;
+ $('fleet').innerHTML=s.ambs.length?s.ambs.map(a=>`<tr><td><span class="dot" style="background:${a.color}"></span><b>${a.id}</b> ${esc(a.vid)}<br><small>${esc(a.prio)} · ${esc(a.cond)}${a.mission?` · mission #${a.mission}`:''}</small></td><td>${a.state==='arrived'?'<span class="ok">ARRIVED</span>':a.blocked?'<span class="no">BLOCKED</span>':esc(a.state.toUpperCase())+' · '+a.kmh+' km/h'}</td><td>${esc(a.next)||'—'}</td><td>${a.state==='enroute'?fmt(a.eta):a.saved!=null?'saved '+fmt(a.saved):'—'}</td><td>${esc(a.hosp)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">No ambulances yet.</td></tr>'}
+function draw(){const c=$('map'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);if(!world)return;const J={};world.junctions.forEach(j=>J[j.code]=j);
+ x.lineCap='round';for(const r of world.roads){const a=J[r.from],b=J[r.to];const closed=snap&&snap.closed.some(([p,q])=>(p===r.from&&q===r.to)||(p===r.to&&q===r.from));x.strokeStyle=closed?'#f59e0b':'#cbd5e1';x.lineWidth=closed?10:8;x.setLineDash(closed?[12,8]:[]);x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}x.setLineDash([]);
+ for(const j of world.junctions){x.fillStyle='#94a3b8';x.beginPath();x.arc(j.x,j.y,14,0,7);x.fill();x.fillStyle='#334155';x.font='600 13px sans-serif';x.fillText(j.code,j.x+17,j.y-12)}
+ if(snap){for(const s of snap.signals){const col=s.mode===3?'#12a150':s.mode===2?'#d98a00':s.mode===1?'#1d4ed8':s.h==='F'?'#f59e0b':null;if(col){x.strokeStyle=col;x.lineWidth=5;x.beginPath();x.arc(s.x,s.y,22,0,7);x.stroke()}}
+  for(const a of snap.ambs){x.fillStyle=a.color;x.beginPath();x.arc(a.x,a.y,a.state==='arrived'?7:11,0,7);x.fill();x.fillStyle='#fff';x.font='800 12px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(a.id,a.x,a.y+.5);x.textAlign='left';x.textBaseline='alphabetic'}}
+ x.fillStyle='#64748b';x.font='12px sans-serif';x.fillText('● green ring = emergency green · amber = clearing · blue = scheduled · dashed amber road = closed',14,c.height-12)}
+async function poll(){try{
+ const st=await (await fetch('/api/stats')).json();$('sim').className='pill '+(st.simulator_connected?'ok':'');$('sim').textContent='SIMULATOR: '+(st.simulator_connected?'CONNECTED':'NOT CONNECTED');
+ $('kpis').innerHTML=[['Missions',st.missions_total],['Completed',st.missions_completed],['Time saved',fmt(st.time_saved_total_s)],['Requests ✓',st.priority_requests_accepted],['Requests ✗',st.priority_requests_rejected],['Violations',st.violations]].map(([k,v])=>`<div class="kpi"><span>${k}</span><b>${v}</b></div>`).join('');
+ const rq=await (await fetch('/api/priority-requests?limit=14')).json();$('reqs').innerHTML=rq.length?rq.map(r=>`<tr><td>${tm(r.created_at)}</td><td>${esc(r.vehicle_id)}</td><td>${esc(r.junction)}</td><td>${r.accepted?'<span class="ok">✓ ACCEPTED</span>':'<span class="no">✗ '+esc(r.reason)+'</span>'}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">None yet.</td></tr>';
+ const ms=await (await fetch('/api/missions?limit=12')).json();$('mis').innerHTML=ms.length?ms.map(m=>`<tr><td>${m.id}</td><td>${esc(m.vehicle_id)}</td><td>${esc(m.incident_type)} · ${esc(m.severity)}</td><td>${esc(m.hospital)}</td><td>${m.status==='COMPLETED'?'<span class="ok">COMPLETED</span>':esc(m.status)}</td><td>${m.report&&m.report.saved_s!=null?fmt(m.report.saved_s):'—'}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">None yet.</td></tr>';
+ const ev=await (await fetch('/api/violations?limit=12')).json();if(ev.length)$('ev').innerHTML=ev.map(v=>`<div>${v.image_url?`<img src="${v.image_url}" alt="evidence ${esc(v.plate)}">`:''}<p><b>${esc(v.plate)}</b> · ${esc(v.vehicle_type)}<br>Blocked Ambulance ${esc(v.ambulance)} near ${esc(v.junction)} · ${v.delay_s} s</p></div>`).join('');
+}catch(e){}}
+poll();setInterval(poll,3000);setInterval(()=>{if(snap&&Date.now()-snap.at>4000){$('ws').textContent='● STREAM: WAITING FOR SIMULATOR'}},2000);
+</script>
+</body>
+</html>

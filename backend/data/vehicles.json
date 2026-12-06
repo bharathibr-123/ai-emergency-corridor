@@ -1,0 +1,25 @@
+{
+ "note": "Registered emergency vehicles (demo registry).",
+ "vehicles": [
+  {
+   "vehicle_id": "KA-09-AMB-001",
+   "unit": "Ambulance A \u00b7 ALS"
+  },
+  {
+   "vehicle_id": "KA-09-AMB-014",
+   "unit": "Ambulance B \u00b7 BLS"
+  },
+  {
+   "vehicle_id": "KA-09-AMB-022",
+   "unit": "Ambulance C \u00b7 ALS"
+  },
+  {
+   "vehicle_id": "KA-09-AMB-031",
+   "unit": "Ambulance D \u00b7 BLS"
+  },
+  {
+   "vehicle_id": "KA-09-AMB-047",
+   "unit": "Ambulance E \u00b7 ALS"
+  }
+ ]
+}

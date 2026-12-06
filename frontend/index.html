@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Emergency Mobility Orchestrator — Mysuru Digital Twin</title>
+
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="logo">✚</div><div><b>AI EMERGENCY MOBILITY ORCHESTRATOR</b><small>Predictive Emergency Routing • Green-Wave Coordination • Intelligent Traffic Response · Mysuru digital twin (simulation)</small></div></div>
+  <div class="hdr-r">
+    <div class="pills"><span class="pill ok" id="pSys">SYSTEM ONLINE</span><span class="pill ok" id="pAI">AI ENGINE ACTIVE</span><span class="pill ok" id="pNet">SIGNAL NETWORK ONLINE</span><span class="pill ok" id="pGps">GPS ACTIVE</span><span class="pill ok" id="pAuth">AUTHENTICATION ACTIVE</span><span class="pill warn" id="beStatus" title="Start the FastAPI backend and open http://localhost:8000 to connect">● BACKEND: OFFLINE DEMO</span><span class="pill" id="pMission">MISSION: STANDBY</span><span class="pill" id="pCorr">GREEN WAVE: IDLE</span></div>
+    <div class="actions">
+      <button class="btn primary" id="bStart">🚨 CREATE EMERGENCY</button>
+      <button class="btn demo" id="bDemo">🎬 START FULL DEMO</button>
+      <button class="btn wi" id="bWhatIf">🔮 WHAT-IF SIMULATOR</button>
+      <button class="btn jd" id="bJudge">👨‍⚖️ JUDGE MODE</button>
+      <button class="btn ar" id="bArch">🏗 SYSTEM ARCHITECTURE</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<section id="live">
+  <div class="controls">
+    <div class="row">
+      <label>Scenario<select id="scn"></select></label>
+      <label>Emergency type<select id="etype"><option>Trauma</option><option>Cardiac</option><option>Stroke</option><option>General</option></select></label>
+      <label>Accident site<select id="site"></select></label>
+      <label>Destination<select id="dest"></select></label>
+      <label>Sim speed<select id="spd"><option value="2">×2</option><option value="4">×4</option><option value="6" selected>×6</option><option value="10">×10</option></select></label>
+      <label>Ambulances<select id="nAmb"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5" selected>5</option></select></label>
+      <label>Traffic density<select id="dens"><option value="1.5">Light</option><option value="3.5">Normal</option><option value="6" selected>Heavy</option><option value="9">Rush hour</option></select></label>
+      <label>City condition<select id="cityMode"><option value="normal" selected>Normal day</option><option value="dasara">🐘 Dasara event</option><option value="rain">🌧 Heavy rain</option></select></label>
+      <label>Voice assistant<select id="voiceSel"><option value="off">Off</option><option value="alerts" selected>🔊 Junction alerts</option><option value="all">🔊 Alerts + demo narration</option></select></label>
+      <label>City sensitivity<select id="cityk"><option value="2">Patient-first</option><option value="1" selected>Balanced</option><option value="0.5">City-protective</option></select></label>
+      <div class="sep"></div>
+      <button class="btn" id="bPause" disabled>PAUSE</button>
+      <button class="btn" id="bReplay" disabled>▶ REPLAY MISSION</button>
+      <button class="btn" id="bReset">RESET</button>
+      <div class="sep"></div>
+      <label class="chip"><input type="checkbox" id="tGhost" checked> Ghost race</label><label class="chip"><input type="checkbox" id="tSiren" checked> Virtual siren</label><label class="chip"><input type="checkbox" id="tAuto" checked> Auto-focus panels</label>
+    </div>
+    <div class="row">
+      <span class="lbl">Quick events</span>
+      <button class="btn sm" id="bDest" disabled>CHANGE DESTINATION</button>
+      <button class="btn sm evt" id="bJam" disabled>TRAFFIC SPIKE</button>
+      <button class="btn sm net" id="bNet" disabled>SIMULATE NETWORK FAILURE</button>
+      <button class="btn sm" id="bAmb2" disabled>🚑 DISPATCH ANOTHER AMBULANCE</button><button class="btn sm" id="bCross" disabled>🚑 CROSSING AMBULANCE</button>
+      <button class="btn sm sec" id="bSpoof">FAKE PRIORITY REQUEST</button>
+      <button class="btn sm pat" id="bDet" disabled>PATIENT DETERIORATION</button>
+    </div>
+  </div>
+
+  <div class="main">
+   <div class="leftcol">
+    <div class="card mapcard">
+      <div class="storybar">
+        <div class="sb-row"><div class="narr2" id="narr"><span id="narrN">LIVE</span><b id="narrT">Digital twin running. Press 🚨 Create emergency or 🎬 Start full demo.</b></div>
+          <div class="sb-right"><div class="gwbadge hide" id="gwBadge"><i></i><span id="gwText">GREEN WAVE ACTIVE</span></div><label class="chip"><input type="checkbox" id="tFollow"> Follow ambulance</label><label class="chip"><input type="checkbox" id="tTraffic" checked> Traffic layer</label><label class="chip"><input type="checkbox" id="tHeat"> Time-loss heatmap</label><label class="chip"><input type="checkbox" id="tSirenSnd" checked> 🚨 Siren sound</label></div></div>
+        <div class="sbfleet" id="sbFleet"></div>
+        <div class="alertbar idle" id="banner"><b>🧠 AI ALERTS</b><span>Live alerts appear here, so the map stays clear</span></div>
+      </div>
+      <div class="replaybar hide" id="rbar">⟲ REPLAY <button id="rPlay">Pause</button><button id="rRestart">Restart</button><select id="rSpd"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select><input type="range" id="rSeek" min="0" max="1" value="0"><span id="rT">0:00</span><button id="rExit">Exit replay</button></div>
+      <div class="mapwrap" id="mapwrap">
+        <canvas id="map" aria-label="Digital twin of the Mysuru road network"></canvas>
+      </div>
+      <div class="vtick hide" id="vTick"><b>🔊 VOICE ASSISTANT</b><span id="vText"></span></div>
+      <div class="lensrow"><div class="lensv"><canvas id="lens" aria-label="Zoomed view of the junction the ambulance is approaching"></canvas></div><div class="lensp"><div class="lenshd" id="lensHd">🔍 JUNCTION LENS</div><div class="lenspins" id="lensPins"></div><div class="lsens" id="lensSens"></div><div id="lensSteps"></div></div><div class="phonecol" id="phoneCol"></div></div>
+      <div class="evrow"><div class="evhd">📸 ENFORCEMENT CAMERA · drivers who did not give way <span class="simtag">SIMULATED EVIDENCE · NO CHALLAN ISSUED</span></div><div class="evcards" id="evCards"><div class="fine" style="margin:0">No violations yet. When a driver ignores the siren and the phone alert, the junction camera records the plate, time and how long the ambulance was delayed.</div></div></div>
+      <div class="fleetrow" id="fleetStrip"></div>
+      <div class="legend">
+        
+        
+        <div><i style="background:repeating-linear-gradient(90deg,#1f6feb 0 5px,transparent 5px 9px)"></i>Candidate routes</div>
+        <div><i style="background:#06b6d4"></i>Clearance wave</div><div><i style="background:repeating-linear-gradient(90deg,#1f6feb 0 4px,transparent 4px 7px);height:2px"></i>📡 Data link: ambulance → command centre → signal (priority request)</div><div><i style="background:#d92d20"></i>A <i style="background:#7c3aed"></i>B <i style="background:#0891b2"></i>C <i style="background:#ea580c"></i>D ambulances</div>
+        <div><span style="display:inline-block;width:14px;height:9px;background:rgba(46,226,111,.5);margin-right:5px;vertical-align:middle"></span>Emergency green band · <span style="display:inline-block;width:9px;height:9px;background:rgba(255,194,26,.5);margin-right:5px;vertical-align:middle"></span>Clearing (yellow / all-red)</div><div><em style="background:#1f6feb"></em>Scheduled · <em style="background:#d98a00"></em>Clearing · <em style="background:#12a150"></em>Emergency green · <em style="border:2px dashed #12a150;background:#fff"></em>Green wave planned</div>
+        <div><i style="background:#22a559"></i>Low <i style="background:#e0a100"></i>Med <i style="background:#ef6c00"></i>High <i style="background:#d32f2f"></i>Heavy</div>
+      </div>
+      <div class="mapnote">Digital twin: simulated road layout using Mysuru junction and road names, not real road geometry. All AI, vision, GPS and signal control here are software simulations; no real signals are controlled.</div>
+      <div class="comm" id="comm"></div>
+    </div>
+    <div class="duo" id="duo">
+      <div class="card"><h4>🎥 Ambulance vision <span class="simtag">SIMULATED COMPUTER VISION</span></h4><div class="visw"><canvas id="vis" width="720" height="380"></canvas><div class="vstat" id="visStats"></div></div><div class="vflow" id="visFlow">Vision objects come from the digital twin. Detected queue length and density feed the traffic estimate, which updates ETA, route choice and the signal plan.</div></div>
+      <div class="card"><h4>🧠 Why did AI do this? <span class="simtag">EXPLAINABLE · SIMULATION MODEL</span><span id="xaiN" class="st"></span></h4><div class="xai" id="xai"></div></div>
+    </div>
+   </div>
+
+   <aside class="side">
+    <div class="card tabpanel">
+      <div class="tabbar" id="tabbar">
+        <button class="tb on" data-p="track">🚑 Track</button><button class="tb" data-p="fleet">🚑🚑 Fleet</button><button class="tb" data-p="auth">🔐 Auth</button><button class="tb" data-p="hosp">🏥 Hospital</button><button class="tb" data-p="routes">🗺 Routes</button><button class="tb" data-p="pred">📈 Predict</button><button class="tb" data-p="wave">🟢 Green wave</button><button class="tb" data-p="clear">🚘 Clearance</button><button class="tb" data-p="sig">🚦 Signal</button><button class="tb" data-p="prio">⚖ Priority</button>
+      </div>
+      <div class="pane" id="p-track">
+        <div class="ambtabs" id="ambTabs"></div>
+        <div id="ambHead"></div>
+        <div class="kv" id="ambKV"><span>Status</span><b>Standby. Press 🚨 Create emergency or 🎬 Start full demo.</b></div>
+        <div class="etag"><div><small>Arrival in (ETA)</small><div class="big" id="vEta">--:--</div></div><div><small>Time saved</small><div class="big g" id="vSaved">–</div></div></div>
+        <div class="cmp" id="cmp"></div>
+        <p class="fine">Simulation results from the model's assumptions (Architecture view). Normal ETA = same trip with normal signal timing and no corridor.</p>
+        <div class="jl" id="jl"></div>
+        <h5 style="margin-top:14px">Mission history</h5><div id="hist"><span class="fine">Completed missions appear here.</span></div>
+      </div>
+      <div class="pane hide" id="p-fleet"><div id="fleet"></div></div>
+      <div class="pane hide" id="p-auth"><div id="authFlow"></div><div id="auth"></div></div>
+      <div class="pane hide" id="p-hosp"><div id="hosp"></div></div>
+      <div class="pane hide" id="p-routes"><div id="routes"></div></div>
+      <div class="pane hide" id="p-pred"><div id="pred"></div></div>
+      <div class="pane hide" id="p-wave"><div id="gwave"></div></div>
+      <div class="pane hide" id="p-clear"><div id="clear"></div></div>
+      <div class="pane hide" id="p-sig"><div id="sigsm"></div></div>
+      <div class="pane hide" id="p-prio"><div id="prio"></div></div>
+      <div class="etastrip"><div><small>EMERGENCY ETA</small><b id="sEta">--:--</b></div><div><small>NORMAL ETA</small><b id="sNorm">--:--</b></div><div><small>TIME SAVED</small><b class="g" id="sSaved">–</b></div></div>
+    </div>
+   </aside>
+   <aside class="judgeside" id="judgeSide">
+     <div class="card"><h4>👨‍⚖️ Judge mode <span class="simtag">SIMULATION RESULTS</span></h4><div class="kpis" id="jk"></div><button class="btn sm" id="bJudgeExit" style="margin-top:10px">Exit judge mode</button></div>
+     <div class="card"><h4>Why this is different</h4><div class="diff"><div>Predictive traffic response (30–120 s ahead)</div><div>Coordinated green wave, switched just in time</div><div>Intelligent hospital selection (ETA + capacity)</div><div>Dynamic rerouting before congestion peaks</div><div>Smart vehicle clearance ahead of the ambulance</div><div>Fleet coordination: several ambulances tracked and deconflicted</div><div>Explainable AI for every decision</div><div>Safe failure recovery (network + signals)</div><div>Interactive what-if simulation</div></div></div>
+     <div class="card"><h4>Latest AI decision</h4><div class="xai" id="jx"></div></div>
+   </aside>
+  </div>
+
+  <div class="concepts">
+    <div class="card"><h4>Ghost race · same trip, three strategies <span class="simtag">DIGITAL TWIN</span></h4><div id="ghost"></div></div>
+    <div class="card"><h4>Life-vs-City decision engine <span class="simtag">SIMULATION MODEL</span></h4><div id="dec"></div></div>
+    <div class="card"><h4>Patient · clinical clock <span class="simtag">SIMULATED VITALS</span></h4><div id="pat"></div><canvas id="spark" width="640" height="120" style="width:100%;height:60px;margin-top:8px"></canvas><div class="fine" style="margin-top:2px"><span style="color:#d92d20">━</span> heart rate &nbsp; <span style="color:#1f6feb">━</span> SpO₂ (last 2 min)</div></div>
+  </div>
+  <div class="lower">
+    <div class="card"><h4>Live event timeline</h4><div class="tl" id="tl"></div></div>
+    <div class="card"><h4>Dynamic routing</h4><div class="rt" id="rc"></div></div>
+    <div class="card"><h4>Safety, conflicts &amp; network</h4><div id="sf"></div></div>
+  </div>
+  <div class="scope"><span><b>Prototype scope.</b> Current implementation: software simulation (digital twin). Prediction, vision, authentication and signal control are simulated models, not trained ML models or connected hardware.</span><span><b>Future deployment:</b> authenticated emergency vehicles, real GPS/AVL, traffic-camera analytics, traffic-management infrastructure and supported signal-controller / V2X interfaces.</span></div>
+</section>
+
+<section id="arch" class="hide">
+ <div class="arch">
+  <div class="card"><h4>🏗 System architecture <span class="simtag">ANIMATED FLOW</span> <button class="btn sm" id="bArchBack" style="margin-left:auto">← Back to live simulation</button></h4>
+   <div class="atree">
+    <div class="abox" style="border-color:#d92d20"><b>🚑 AMBULANCE</b><div class="subs"><span>GPS</span><span>Emergency ID</span><span>Vision</span><span>Patient vitals</span></div></div>
+    <div class="alink"></div>
+    <div class="abox" style="border-color:#0891b2"><b>📡 EMERGENCY COMMUNICATION</b><small>Authenticated request · GPS stream · heartbeat · fallback</small></div>
+    <div class="alink"></div>
+    <div class="abox main" style="border-color:#7c3aed"><b>🧠 AI ORCHESTRATION ENGINE <span class="simtag">SIMULATED AI</span></b><div class="subs"><span>Traffic prediction</span><span>Route optimization</span><span>Hospital selection</span><span>Priority management</span><span>Life-vs-City decisions</span><span>Decision explanation</span></div></div>
+    <div class="alink"></div>
+    <div class="abox main" style="border-color:#12a150"><b>🚦 TRAFFIC CONTROL</b><div class="subs"><span>Signal controller (safe state machine)</span><span>Green wave</span><span>Vehicle clearance</span><span>Virtual siren / VMS</span></div></div>
+    <div class="alink"></div>
+    <div class="abox" style="border-color:#db2777"><b>🏥 HOSPITAL</b><small>Capacity · ICU · ED load · live pre-alert</small></div>
+   </div>
+  </div>
+  <div class="card"><h4>What's new compared with existing systems</h4>
+   <p>Existing emergency-vehicle preemption systems, such as Opticom GPS/IR, Bengaluru's device pilot that turns a signal green once the ambulance is within about 760 m, and police-run green corridors, give <b>every</b> junction on the route a green as soon as the vehicle is detected. This orchestrator treats the whole trip as a set of decisions:</p>
+   <table class="asm"><thead><tr><th>Question</th><th>Typical existing approach</th><th>AI Emergency Mobility Orchestrator</th></tr></thead><tbody>
+    <tr><td>How is traffic handled?</td><td>Current state only</td><td><b>Predictive:</b> traffic 30–120 s ahead (trend + daily pattern + reported incidents) drives routing and early clearance</td></tr>
+    <tr><td>Which route?</td><td>Fixed or shortest</td><td><b>Candidate comparison</b> (distance, traffic, signals, predicted delay, blockages), re-evaluated every 1.5 s</td></tr>
+    <tr><td>Which junctions are forced green, and when?</td><td>All junctions, immediately</td><td><b>Coordinated green wave</b>, switched just in time; natural greens are left alone (Life-vs-City engine)</td></tr>
+    <tr><td>Cars ahead of the ambulance?</td><td>Siren only</td><td><b>Smart vehicle clearance</b> + virtual siren: blockers detected and asked to move left, slow or hold</td></tr>
+    <tr><td>Which hospital?</td><td>Nearest</td><td><b>ETA + ED load + ICU + capability + route risk</b>; re-checks if capacity changes</td></tr>
+    <tr><td>Two ambulances?</td><td>First come, first served</td><td><b>Priority score</b> (severity, ETA, distance, traffic, patient acuity), never conflicting greens</td></tr>
+    <tr><td>Can you see why?</td><td>No</td><td><b>Explainable AI</b> cards: cause → decision → action → result</td></tr>
+   </tbody></table>
+  </div>
+  <div class="card"><h4>Communication architecture</h4>
+   <div class="flow"><span>🚑 Ambulance GPS</span><b>➜</b><span>📡 Emergency request</span><b>➜</b><span>🧠 AI decision engine</span><b>➜</b><span>🗺 Route / ETA engine</span><b>➜</b><span>🚦 Signal controller</span><b>➜</b><span>🚗 Traffic response</span><b>➜</b><span class="g2">🏥 Hospital</span></div>
+   <p>GPS doesn't switch a light directly. The ambulance reports position, speed and heading. The server predicts traffic, chooses the route and the green-wave plan, then sends authenticated priority requests to each controller. The controller makes the safe transition itself (yellow, then all-red, then green). Every link is simulated in this prototype.</p>
+  </div>
+  <div class="card"><h4>Modules (JavaScript, all simulated)</h4>
+   <div class="mods">
+    <div class="mod"><h5>Simulation layer (replaceable)</h5><ul><li>TrafficEngine: congestion dynamics, incidents</li><li>VehicleController: lanes, clearance commands</li><li>Pedestrians</li><li>CommunicationSimulator: latency, failure</li><li>SignalController: safe phases</li></ul></div>
+    <div class="mod"><h5>AI layer (simulated models)</h5><ul><li>PredictionEngine: trend + pattern + incidents</li><li>RouteEngine: time-dependent Dijkstra + candidates</li><li>HospitalEngine: ETA × capacity</li><li>EmergencyManager: priority scores</li><li>Vision: simulated detections → traffic estimate</li></ul></div>
+    <div class="mod"><h5>Coordination</h5><ul><li>Green-wave planner (JIT per junction)</li><li>Life-vs-City decision engine</li><li>Clinical clock (NEWS2-style)</li><li>Virtual siren / VMS</li><li>XAI explainer</li></ul></div>
+    <div class="mod"><h5>Presentation</h5><ul><li>Digital-twin map (canvas)</li><li>ReplayEngine (recorded frames)</li><li>What-if simulator</li><li>Judge mode, mission report</li><li>Ghost race (digital-twin comparison)</li></ul></div>
+   </div>
+  </div>
+  <div class="card"><h4>Signal state machine and safe fallback</h4>
+   <div class="flow"><span>NORMAL</span><b>➜</b><span>CLEARING</span><b>➜</b><span class="a2">YELLOW 3 s</span><b>➜</b><span class="r2">ALL RED 2 s (+ extension if a pedestrian or ambulance is still in the box)</span><b>➜</b><span class="g2">EMERGENCY GREEN</span><b>➜</b><span>AMBULANCE PASSED</span><b>➜</b><span>RESTORE NORMAL</span></div>
+   <div class="flow"><span class="g2">NETWORK ONLINE</span><b>➜</b><span class="r2">COMMUNICATION LOST</span><b>➜</b><span class="a2">LOCAL SAFE MODE</span><b>➜</b><span>NETWORK RESTORED</span><b>➜</b><span class="g2">SYNCHRONIZED</span></div>
+   <p>Each controller holds one phase at a time, so conflicting greens can't happen by design; the simulation also checks this on every tick. If the link drops, controllers ignore remote commands, finish the current phase within 5 s and fall back to local fixed timing. Emergency priority is never held indefinitely: there is a 60 s cap.</p>
+  </div>
+  <div class="card"><h4>Questions judges may ask</h4>
+   <div class="qa">
+    <div><h5>Is the AI real?</h5><p>No. The prediction, vision and decision models are simulated and transparent, and labelled that way. The architecture is designed so trained models and real feeds (camera analytics, AVL GPS, ITMS controller APIs) can replace the simulated ones without changing the orchestration logic.</p></div>
+    <div><h5>How does the signal controller receive the command?</h5><p>The ambulance's GPS goes to the central emergency system. The system chooses the route, plans the green wave and sends authenticated priority requests to each junction's controller. In the prototype this is simulated. A real deployment would use the city's traffic-management network or V2X.</p></div>
+    <div><h5>What happens if the network drops halfway?</h5><p>Controllers never stay in emergency mode on their own. They finish the current phase and return to local timing, and unsafe remote commands are blocked. The ambulance keeps its last valid route. When the link returns, routes and signal plans resynchronize.</p></div>
+    <div><h5>How do you stop someone faking an ambulance?</h5><p>Only registered vehicles with a valid signed token, consistent GPS and an active dispatch can request priority. Try “Fake priority request” to see it denied.</p></div>
+    <div><h5>What if two ambulances reach the same junction?</h5><p>Each gets a priority score (severity, acuity, ETA, distance, traffic). The higher score goes first, the junction clears safely, then the other is served. Conflicting greens never happen.</p></div>
+    <div><h5>Where do the "time saved" numbers come from?</h5><p>From the simulation model's assumptions below, not field measurements. The ghost race shows the same trip under normal signals and traditional preemption on the same digital twin.</p></div>
+   </div>
+  </div>
+  <div class="card"><h4>Model assumptions (simulation)</h4>
+   <table class="asm"><thead><tr><th>Item</th><th>Value / formula</th></tr></thead><tbody>
+    <tr><td>Map scale</td><td>1 px = 4 m. Arterial blocks are about 0.75–1 km. Junction boxes are drawn enlarged and crossed 2.4× faster.</td></tr>
+    <tr><td>Traffic dynamics</td><td>Each road: base level + slow daily-pattern wave (±7%) + incident ramps (spikes, accidents) + vision-fused correction</td></tr>
+    <tr><td>Prediction (simulated AI)</td><td>Current level + damped recent trend (last 30 s) + known daily-pattern change + reported-incident ramps, for 30–120 s ahead</td></tr>
+    <tr><td>Routing</td><td>Time-dependent Dijkstra: each road's cost uses its predicted congestion at the time the ambulance would reach it. Up to 3 candidates via edge penalties.</td></tr>
+    <tr><td>Ambulance speed</td><td>55 km/h × (1 − 0.30 × congestion) with virtual siren (0.45 without). Normal signals: 50 km/h × (1 − 0.7c) + red wait.</td></tr>
+    <tr><td>Hospital score</td><td>ETA + 300 s × ED overload above 60% + 420 s if ICU needed and full + 90 s × route risk. Capability and availability are hard filters.</td></tr>
+    <tr><td>Priority score</td><td>45 × severity + 20 × acuity + 15 × ETA urgency + 10 × traffic + 10 × proximity (0–100)</td></tr>
+    <tr><td>Life-vs-City rule</td><td>Preempt if seconds saved × K × w ≥ r × H² (vehicle-seconds of cross-traffic delay). K: Critical 60, Serious 25, Stable 8.</td></tr>
+    <tr><td>Clearance</td><td>Vehicles within ~880 m ahead: inner-lane → MOVE LEFT, adjacent lane → SLOW DOWN, cross traffic at preempted junction → HOLD POSITION</td></tr>
+    <tr><td>Signal timing</td><td>26 s green, 3 s yellow, 2 s all-red per direction</td></tr>
+   </tbody></table>
+  </div>
+ </div>
+</section>
+</div>
+
+<div class="modal hide" id="modal"><div class="mbox" id="mbox"></div></div>
+<div class="modal hide" id="wimodal"><div class="mbox"><h2>🔮 What-if simulator <span class="simtag">SIMULATION</span></h2><div class="fine" style="margin:0">Inject an event into the live mission. The AI adapts automatically, and you can watch the cause → decision → action → result on the map and in “Why did AI do this?”.</div>
+ <div class="wigrid" id="wigrid"></div><div id="wires"></div><div class="mrow"><button class="btn" id="wiClose">Close</button></div></div></div>
+<script src="js/00-setup.js"></script>
+<script src="js/01-world.js"></script>
+<script src="js/02-vehicles.js"></script>
+<script src="js/03-signal-controller.js"></script>
+<script src="js/04-network.js"></script>
+<script src="js/05-routing-auth.js"></script>
+<script src="js/06-state.js"></script>
+<script src="js/07-vehicle-sim.js"></script>
+<script src="js/08-ambulances-corridor.js"></script>
+<script src="js/09-life-vs-city-clinical-siren.js"></script>
+<script src="js/10-orchestrator-engines.js"></script>
+<script src="js/11-queue-flush-lens.js"></script>
+<script src="js/12-city-enforcement-voice-backend.js"></script>
+<script src="js/13-mission-flow.js"></script>
+<script src="js/14-reset.js"></script>
+<script src="js/15-rendering.js"></script>
+<script src="js/16-replay.js"></script>
+<script src="js/17-ui-helpers.js"></script>
+<script src="js/18-dashboard-ui.js"></script>
+<script src="js/19-demo.js"></script>
+<script src="js/20-loop.js"></script>
+<script src="js/21-wiring.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+{
+ "note": "Hospital capabilities and bed counts are simulated demo values.",
+ "hospitals": [
+  {
+   "name": "K.R. Hospital",
+   "capabilities": [
+    "Trauma",
+    "General"
+   ],
+   "beds": 6,
+   "note": "Govt. district hospital, trauma centre",
+   "x": 440,
+   "y": 470
+  },
+  {
+   "name": "JSS Hospital",
+   "capabilities": [
+    "Trauma",
+    "Cardiac",
+    "Stroke",
+    "General"
+   ],
+   "beds": 3,
+   "note": "Stroke unit, cath lab, trauma",
+   "x": 560,
+   "y": 565
+  },
+  {
+   "name": "Apollo BGS Hospital",
+   "capabilities": [
+    "Cardiac",
+    "Stroke",
+    "General"
+   ],
+   "beds": 4,
+   "note": "Stroke unit, cath lab",
+   "x": 80,
+   "y": 565
+  },
+  {
+   "name": "Columbia Asia Hospital",
+   "capabilities": [
+    "Trauma",
+    "Cardiac",
+    "General"
+   ],
+   "beds": 2,
+   "note": "Emergency & trauma, cath lab",
+   "x": 440,
+   "y": 90
+  },
+  {
+   "name": "Narayana Hospital",
+   "capabilities": [
+    "Cardiac",
+    "General"
+   ],
+   "beds": 5,
+   "note": "Cardiac care",
+   "x": 1020,
+   "y": 380
+  }
+ ]
+}
