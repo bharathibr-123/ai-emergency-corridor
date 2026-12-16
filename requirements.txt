@@ -8,4 +8,4 @@ prometheus-client>=0.20
 redis>=5.0
 numpy>=2.5.5
 scipy>=1.11
-qiskit>=1.2
+qiskit>=2.6.3
