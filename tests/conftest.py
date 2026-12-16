@@ -15,6 +15,7 @@ ADMIN = ("admin", "Adm1n-Passw0rd!")
 @pytest.fixture(scope="session")
 def client():
     from fastapi.testclient import TestClient
+
     from app.db import Base, engine
     from app.main import app
     Base.metadata.drop_all(engine())            # start every run from an empty schema (also on PostgreSQL)

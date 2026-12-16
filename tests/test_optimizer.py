@@ -110,3 +110,56 @@ def test_optimizer_uses_live_camera_queue(client, users):
                     json={"junctions": 5, "ambulances": 0, "p": 1, "seed": 2, "use_live_queues": True}).json()
     assert "J7" in r["live_queues_used"]
     assert r["instance"]["q_ns"][r["instance"]["codes"].index("J7")] == 29
+
+
+# ------------------------------------------------------------------ QAOA variants (CVaR, warm start)
+def test_cvar_objective_properties():
+    from optimizer.variants import cvar
+    diag = np.array([0.0, 0.2, 0.5, 1.0])
+    probs = np.array([0.1, 0.4, 0.3, 0.2])
+    order = np.argsort(diag)
+    assert cvar(probs, order, diag, 1.0) == pytest.approx(probs @ diag)          # alpha = 1 is the ordinary mean
+    assert cvar(probs, order, diag, 0.1) == pytest.approx(0.0)                   # best 10% of the mass is the cost-0 state
+    assert cvar(probs, order, diag, 0.5) == pytest.approx((0.1 * 0 + 0.4 * 0.2) / 0.5)
+    assert cvar(probs, order, diag, 0.25) <= cvar(probs, order, diag, 0.75)
+
+
+def test_warm_start_numpy_matches_qiskit_and_starts_near_classical_solution():
+    from optimizer.variants import build_warm_circuit, qiskit_probs, warm_angles, warm_state
+    n = 6
+    q = to_qubo(build_instance(n, seed=5, n_ev=1))
+    c = cost_vector(q, n)
+    scale = c.max() - c.min()
+    diag = (c - c.min()) / scale
+    h, J, _ = to_ising(q, n)
+    x_star = np.array([1, 0, 1, 1, 0, 0], dtype=float)
+    theta = warm_angles(x_star)
+    g, b = np.array([0.4, 0.9]), np.array([0.3, 0.2])
+    circ, _ = build_warm_circuit(h, J, n, scale, g, b, theta)
+    probs_qk, _ = qiskit_probs(circ)
+    probs_np = np.abs(warm_state(diag, n, g, b, theta)) ** 2
+    assert np.allclose(probs_qk, probs_np, atol=1e-9) and probs_np.sum() == pytest.approx(1)
+    start = np.abs(warm_state(diag, n, [0.0], [0.0], theta)) ** 2                # zero angles: the warm-start state itself
+    k = sum(int(v) << i for i, v in enumerate(x_star))
+    assert start[k] == np.max(start)                                              # most likely bit-string = the classical one
+
+
+def test_variants_beat_plain_qaoa_on_probability_of_the_optimum():
+    inst = build_instance(8, seed=0, n_ev=1)
+    r = run_all(inst, p_max=2, seed=0, variants=True)
+    by = {m["name"]: m for m in r["methods"]}
+    assert {"QAOA p=2", "QAOA-CVaR p=2", "Warm-start QAOA p=2"} <= set(by)
+    assert by["QAOA-CVaR p=2"]["p_optimal"] > by["QAOA p=2"]["p_optimal"]
+    assert by["Warm-start QAOA p=2"]["p_optimal"] > by["QAOA p=2"]["p_optimal"]
+    assert all(m["cost"] >= r["optimum"] - 1e-6 for m in r["methods"])
+    assert by["Warm-start QAOA p=2"]["circuit"]["qubits"] == 8
+
+
+def test_optimizer_api_can_include_variants(client, users):
+    r = client.post("/api/optimizer/run", headers=users["operator"],
+                    json={"junctions": 6, "ambulances": 1, "p": 1, "seed": 3, "variants": True})
+    assert r.status_code == 200, r.text
+    names = [m["name"] for m in r.json()["methods"]]
+    assert "QAOA-CVaR p=2" in names and "Warm-start QAOA p=2" in names
+    plain = client.post("/api/optimizer/run", headers=users["operator"], json={"junctions": 6, "p": 1, "seed": 3}).json()
+    assert not any("CVaR" in m["name"] for m in plain["methods"])

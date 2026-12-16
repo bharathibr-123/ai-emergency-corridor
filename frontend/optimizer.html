@@ -28,24 +28,34 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 8px;text-align:left;
 <label>QAOA depth p<input id="p" type="number" min="1" max="4" value="3"></label>
 <label>Random seed<input id="seed" type="number" min="0" value="1"></label>
 <label><span>Use live camera queues</span><input id="live" type="checkbox"></label>
+<label><span>Add CVaR + warm-start QAOA</span><input id="var" type="checkbox"></label>
 <button id="run">Run comparison</button><span id="status"></span><span id="err"></span></div>
 <p class="note">Each junction picks north-south or east-west green for the next cycle. The cost adds queue delay, green-wave coordination, switching loss and a heavy penalty for stopping an ambulance. QAOA runs for up to 14 junctions (qubits); classical solvers run up to 100.</p></section>
 <section id="out" hidden>
 <div class="cards" id="cards"></div>
 <div class="card wide"><h2>Methods</h2><table><thead><tr><th>Method</th><th>Type</th><th>Cost (lower is better)</th><th>Solution quality</th><th>Optimal?</th><th>Ambulances served</th><th>Time</th><th>Details</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div class="two"><div class="card"><h2>Junction phases <select id="view"></select></h2><div id="map"></div><p class="note">↕ north-south green · ↔ east-west green · 🚑 ambulance, ring shows the approach it needs green. Red ring = ambulance would be stopped.</p></div>
-<div class="card"><h2>Solution quality vs QAOA depth</h2><div id="chart"></div><p class="note">1.0 = optimal. Dashed lines are classical methods.</p></div></div>
-</section></main>
+<div class="card"><h2>Solution quality vs QAOA depth</h2><div id="chart"></div><p class="note">1.0 = optimal. Dashed lines are classical methods, dotted pink lines are the CVaR and warm-start variants.</p></div></div>
+</section>
+<section class="card"><h2>Run history <button id="exp" style="float:right;padding:4px 12px;font-size:12px" disabled>Export current run (JSON + CSV)</button></h2>
+<table><thead><tr><th>#</th><th>When</th><th>By</th><th>Junctions</th><th>Ambulances</th><th>Best method</th><th>Best cost</th><th></th></tr></thead><tbody id="hist"><tr><td colspan="8" class="note">No runs yet.</td></tr></tbody></table></section></main>
 <script>
 const TOKEN=sessionStorage.getItem('emo_token');if(!TOKEN)location.href='login.html?next=/optimizer.html';
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const api=(u,o={})=>fetch(u,{...o,headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN}}).then(async r=>{if(r.status===401){sessionStorage.removeItem('emo_token');location.href='login.html?next=/optimizer.html'}const j=await r.json();if(!r.ok)throw new Error(j.detail||r.status);return j});
 let world=null,R=null;
+const download=(name,text,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('exp').onclick=()=>{if(!R)return;const base='optimizer-run-'+(R.id||'local');download(base+'.json',JSON.stringify(R,null,2),'application/json');
+ const rows=[['method','type','cost','quality_ratio','ev_served','ms','p_optimum','enrichment'],...R.methods.map(m=>[m.name,m.kind,m.cost,m.ratio,m.ev_served,m.ms,m.p_optimal??'',m.enrichment??''])];
+ download(base+'.csv',rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')};
+async function history(){try{const h=await api('/api/optimizer/runs?limit=15');if(!h.length)return;$('hist').innerHTML=h.map(r=>`<tr><td>${r.id}</td><td>${new Date(r.created_at*1000).toLocaleString()}</td><td>${esc(r.created_by)}</td><td>${r.junctions}</td><td>${r.ambulances}</td><td>${esc(r.best_method)}</td><td>${r.best_cost}</td><td><button data-id="${r.id}" style="padding:3px 10px;font-size:12px">Open</button></td></tr>`).join('');
+  $('hist').querySelectorAll('button').forEach(b=>b.onclick=async()=>{R=await api('/api/optimizer/runs/'+b.dataset.id);if(R.params){$('n').value=R.params.junctions;$('ev').value=R.params.ambulances;$('p').value=R.params.p;$('seed').value=R.params.seed}$('status').textContent='Loaded run #'+R.id;show()})}catch(e){}}
+history();
 api('/api/world').then(w=>world=w).catch(()=>{});
 $('run').onclick=async()=>{$('err').textContent='';$('run').disabled=true;$('status').textContent='Running… QAOA simulation can take a few seconds';
- try{R=await api('/api/optimizer/run',{method:'POST',body:JSON.stringify({junctions:+$('n').value,ambulances:+$('ev').value,p:+$('p').value,seed:+$('seed').value,use_live_queues:$('live').checked})});show();$('status').textContent='Done in '+R.seconds+' s (run #'+R.id+')'}
+ try{R=await api('/api/optimizer/run',{method:'POST',body:JSON.stringify({junctions:+$('n').value,ambulances:+$('ev').value,p:+$('p').value,seed:+$('seed').value,use_live_queues:$('live').checked,variants:$('var').checked})});show();$('status').textContent='Done in '+R.seconds+' s (run #'+R.id+')';history()}
  catch(e){$('err').textContent=e.message;$('status').textContent=''}$('run').disabled=false};
-function show(){$('out').hidden=false;const M=R.methods,best=m=>M.filter(x=>x.kind===m).sort((a,b)=>a.cost-b.cost)[0];
+function show(){$('out').hidden=false;$('exp').disabled=false;const M=R.methods,best=m=>M.filter(x=>x.kind===m).sort((a,b)=>a.cost-b.cost)[0];
  const cl=best('classical'),qa=best('quantum'),fx=M.find(m=>m.name.startsWith('Fixed'));
  $('cards').innerHTML=[['Optimum cost',R.optimum??'n/a (too large)'],['Best classical',cl.cost+' · '+cl.name],['Best QAOA',qa?qa.cost+' · '+qa.name:'not run (n>14)'],['Cost cut vs fixed-time (model)',fx&&cl?Math.round(100*(fx.cost-cl.cost)/Math.abs(fx.cost||1))+'%':'']]
   .map(([a,b])=>`<div class="card"><h2>${a}</h2><div class="k" style="font-size:${String(b).length>14?15:24}px">${esc(b)}</div></div>`).join('');
@@ -65,10 +75,11 @@ function map(){const m=R.methods[+$('view').value],I=R.instance,n=I.codes.length
   s+=`<circle cx="${x}" cy="${y}" r="21" fill="${ns?'#dbeafe':'#dcfce7'}" stroke="${i in ev?(bad?'#dc2626':'#059669'):'#64748b'}" stroke-width="${i in ev?4:1.5}"/>
   <text x="${x}" y="${y+6}" text-anchor="middle" font-size="19">${ns?'↕':'↔'}</text><text x="${x}" y="${y+38}" text-anchor="middle" font-size="11">${c}</text>${i in ev?`<text x="${x+17}" y="${y-17}" font-size="16">🚑</text>`:''}`});
  $('map').innerHTML=s+'</svg>'}
-function chart(){const Q=R.methods.filter(m=>m.kind==='quantum');if(!Q.length){$('chart').innerHTML='<p class="note">QAOA was not run for this size (limit 14 junctions).</p>';return}
+function chart(){const Q=R.methods.filter(m=>m.kind==='quantum'&&!m.variant),V=R.methods.filter(m=>m.variant);if(!Q.length){$('chart').innerHTML='<p class="note">QAOA was not run for this size (limit 14 junctions).</p>';return}
  const W=420,H=250,L=44,B=34,T=14,lo=Math.min(.6,...R.methods.map(m=>m.ratio)),x=i=>L+(W-L-20)*(Q.length===1?.5:i/(Q.length-1)),y=v=>T+(H-T-B)*(1-(v-lo)/(1-lo+1e-9));
  let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%">`;[lo,(lo+1)/2,1].forEach(g=>s+=`<line x1="${L}" x2="${W-20}" y1="${y(g)}" y2="${y(g)}" stroke="#e2e8f0"/><text x="${L-6}" y="${y(g)+4}" text-anchor="end" font-size="11">${g.toFixed(2)}</text>`);
  const cols=['#94a3b8','#f59e0b','#10b981','#2563eb','#64748b'];R.methods.filter(m=>m.kind==='classical'&&!m.name.startsWith('Brute')).forEach((m,k)=>s+=`<line x1="${L}" x2="${W-20}" y1="${y(m.ratio)}" y2="${y(m.ratio)}" stroke="${cols[k%5]}" stroke-dasharray="5 4" stroke-width="1.6"><title>${esc(m.name)}</title></line>`);
+ V.forEach(m=>s+=`<line x1="${L}" x2="${W-20}" y1="${y(m.ratio)}" y2="${y(m.ratio)}" stroke="#db2777" stroke-dasharray="2 3" stroke-width="2"><title>${esc(m.name)}</title></line>`);
  s+=`<polyline fill="none" stroke="#7e22ce" stroke-width="2.6" points="${Q.map((m,i)=>x(i)+','+y(m.ratio)).join(' ')}"/>`;Q.forEach((m,i)=>s+=`<circle cx="${x(i)}" cy="${y(m.ratio)}" r="4" fill="#7e22ce"/><text x="${x(i)}" y="${H-12}" text-anchor="middle" font-size="11">p=${m.p}</text>`);
  $('chart').innerHTML=s+'</svg>'}
 </script></body></html>

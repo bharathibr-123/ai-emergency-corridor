@@ -1,0 +1,47 @@
+{
+  "meta": {
+    "kind": "noise-model simulation (NOT real hardware)",
+    "backend": "fake_sherbrooke",
+    "seconds": 0.94,
+    "junctions": 5,
+    "p": 3,
+    "seed": 1,
+    "shots": 4000,
+    "created": "2026-12-06 18:26:07"
+  },
+  "ideal_circuit": {
+    "qubits": 5,
+    "depth": 43,
+    "cx": 24,
+    "gates": 71,
+    "pauli_terms": 9
+  },
+  "hardware_circuit": {
+    "depth": 196,
+    "two_qubit_gates": 37,
+    "total_gates": 310,
+    "gate_counts": {
+      "rz": 159,
+      "sx": 106,
+      "ecr": 37,
+      "measure": 5,
+      "x": 2,
+      "barrier": 1
+    }
+  },
+  "metrics": {
+    "shots": 4000,
+    "best_sampled_cost": 27.400000000000006,
+    "exact_optimum": 27.400000000000006,
+    "found_optimum": true,
+    "p_optimum": 0.11,
+    "p_optimum_ideal": 0.14055056802512733,
+    "p_optimum_random": 0.03125,
+    "expected_quality": 0.8114677804295942,
+    "expected_quality_ideal": 0.8477595363728297,
+    "expected_quality_random": 0.47702863961813846,
+    "hellinger_fidelity": 0.9736118956200193,
+    "total_variation_distance": 0.06369290315299181
+  },
+  "classical_simulated_annealing_cost": 27.400000000000006
+}

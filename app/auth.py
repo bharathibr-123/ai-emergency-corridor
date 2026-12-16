@@ -28,6 +28,11 @@ class UserIn(BaseModel):
     role: str
 
 
+class PasswordChangeIn(BaseModel):
+    current_password: str = Field(..., max_length=200)
+    new_password: str = Field(..., max_length=200)
+
+
 class UserPatch(BaseModel):
     active: Optional[bool] = None
     role: Optional[str] = None
@@ -57,13 +62,42 @@ def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
     audit(db, request, "login", target=u.username, actor=u.username, role=u.role)
     db.commit()
     AUTH_EVENTS.labels("ok").inc()
-    token, ttl = security.issue_jwt(u.username, u.role)
+    token, ttl = security.issue_jwt(u.username, u.role, u.token_version)
     return {"access_token": token, "token_type": "bearer", "expires_in": ttl, "role": u.role, "username": u.username}
 
 
 @router.get("/me")
 def me(p: security.Principal = Depends(security.current_user)):
     return {"username": p.username, "role": p.role}
+
+
+@router.post("/change-password")
+def change_password(body: PasswordChangeIn, request: Request, p: security.Principal = Depends(security.current_user),
+                    db: Session = Depends(get_db)):
+    """Change your own password. Every older login token stops working; a fresh token is returned."""
+    u = db.get(User, p.id)
+    if not security.verify_password(body.current_password, u.password_hash):
+        audit(db, request, "password_change_failed", target=u.username)
+        db.commit()
+        raise HTTPException(401, "current password is wrong")
+    security.check_password_policy(body.new_password)
+    if body.new_password == body.current_password:
+        raise HTTPException(422, "new password must differ from the current one")
+    u.password_hash, u.token_version = security.hash_password(body.new_password), u.token_version + 1
+    audit(db, request, "password_changed", target=u.username)
+    db.commit()
+    token, ttl = security.issue_jwt(u.username, u.role, u.token_version)
+    return {"access_token": token, "token_type": "bearer", "expires_in": ttl}
+
+
+@router.post("/logout-all")
+def logout_all(request: Request, p: security.Principal = Depends(security.current_user), db: Session = Depends(get_db)):
+    """Sign out everywhere: every token issued to this account so far is revoked."""
+    u = db.get(User, p.id)
+    u.token_version += 1
+    audit(db, request, "logout_all", target=u.username)
+    db.commit()
+    return {"ok": True}
 
 
 @router.get("/users")
@@ -106,6 +140,7 @@ def patch_user(username: str, body: UserPatch, request: Request,
     if body.password:
         security.check_password_policy(body.password)
         u.password_hash, u.failed_logins, u.locked_until = security.hash_password(body.password), 0, 0
+        u.token_version += 1                                  # an admin reset also revokes the old sessions
         changes.append("password reset")
     audit(db, request, "user_updated", target=username, detail=", ".join(changes))
     db.commit()

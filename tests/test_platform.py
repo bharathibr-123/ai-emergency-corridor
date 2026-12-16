@@ -8,6 +8,7 @@ import time
 import uuid
 
 import pytest
+from starlette.websockets import WebSocketDisconnect
 
 from app import config, security
 from tests.conftest import login
@@ -177,9 +178,11 @@ def test_production_refuses_weak_secrets(monkeypatch):
 
 # ------------------------------------------------------------------ live stream + event bus
 def test_websocket_requires_role_and_streams(client, users):
-    tok = lambda r: users[r]["Authorization"].split()[1]
+    def tok(r):
+        return users[r]["Authorization"].split()[1]
+
     for bad in ("/ws/live?role=monitor", f"/ws/live?role=sim&token={tok('viewer')}", "/ws/live?role=monitor&token=junk"):
-        with pytest.raises(Exception):
+        with pytest.raises(WebSocketDisconnect):
             with client.websocket_connect(bad):
                 pass
     with client.websocket_connect(f"/ws/live?role=sim&token={tok('dispatcher')}") as sim:
@@ -226,3 +229,41 @@ def test_redis_bus_shares_stream_between_processes():
         assert await consumer.ping()
         await publisher.close(); await consumer.close()
     asyncio.run(go())
+
+
+# ------------------------------------------------------------------ v2.3 hardening
+def test_change_password_revokes_old_tokens(client, admin):
+    client.post("/api/auth/users", headers=admin, json={"username": "rot1", "password": "Passw0rd-rot1", "role": "dispatcher"})
+    old = login(client, "rot1", "Passw0rd-rot1")
+    assert client.post("/api/auth/change-password", headers=old,
+                       json={"current_password": "wrong", "new_password": "N3w-Passw0rd-x"}).status_code == 401
+    assert client.post("/api/auth/change-password", headers=old,
+                       json={"current_password": "Passw0rd-rot1", "new_password": "Passw0rd-rot1"}).status_code == 422
+    r = client.post("/api/auth/change-password", headers=old,
+                    json={"current_password": "Passw0rd-rot1", "new_password": "N3w-Passw0rd-x"})
+    assert r.status_code == 200
+    assert client.get("/api/auth/me", headers=old).status_code == 401                          # old token revoked
+    assert client.get("/api/auth/me", headers={"Authorization": "Bearer " + r.json()["access_token"]}).status_code == 200
+    assert client.post("/api/auth/login", json={"username": "rot1", "password": "Passw0rd-rot1"}).status_code == 401
+    assert login(client, "rot1", "N3w-Passw0rd-x")
+
+
+def test_logout_all_and_admin_reset_revoke_sessions(client, admin):
+    client.post("/api/auth/users", headers=admin, json={"username": "rot2", "password": "Passw0rd-rot2", "role": "viewer"})
+    a, b = login(client, "rot2", "Passw0rd-rot2"), login(client, "rot2", "Passw0rd-rot2")
+    assert client.post("/api/auth/logout-all", headers=a).status_code == 200
+    assert client.get("/api/auth/me", headers=a).status_code == 401 and client.get("/api/auth/me", headers=b).status_code == 401
+    c = login(client, "rot2", "Passw0rd-rot2")
+    client.patch("/api/auth/users/rot2", headers=admin, json={"password": "Admin-Reset-9x"})
+    assert client.get("/api/auth/me", headers=c).status_code == 401
+    acts = {r["action"] for r in client.get("/api/audit?limit=500", headers=admin).json()}
+    assert {"password_changed", "logout_all"} <= acts
+
+
+def test_security_headers_and_body_limit(client, users):
+    r = client.get("/api/health")
+    assert r.headers["x-content-type-options"] == "nosniff" and r.headers["x-frame-options"] == "DENY"
+    assert "frame-ancestors 'none'" in r.headers["content-security-policy"]
+    assert client.get("/login.html").headers["x-frame-options"] == "DENY"                       # static files too
+    big = client.post("/api/violations", headers=users["operator"], content=b"x" * 2_000_000)
+    assert big.status_code == 413

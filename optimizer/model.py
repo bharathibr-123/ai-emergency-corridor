@@ -134,7 +134,9 @@ def to_qubo(inst: Instance) -> Qubo:
 def cost_vector(q: Qubo, n: int) -> np.ndarray:
     """Cost of all 2^n assignments. Index bit i = x_i (qubit i, little-endian)."""
     idx = np.arange(2 ** n, dtype=np.int64)
-    bits = lambda i: ((idx >> i) & 1).astype(np.float64)
+    def bits(i):
+        return ((idx >> i) & 1).astype(np.float64)
+
     c = np.full(2 ** n, q.c0)
     for i in range(n):
         c += q.a[i] * bits(i)

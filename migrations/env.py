@@ -1,7 +1,6 @@
 """Alembic environment: uses the same DATABASE_URL and models as the app."""
 from alembic import context
 
-from app import config
 from app.db import Base, engine
 
 target_metadata = Base.metadata

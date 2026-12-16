@@ -11,7 +11,6 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from optimizer.model import build_instance
-from optimizer.qaoa import MAX_QUBITS
 from optimizer.runner import run_all
 
 from . import observability as obs
@@ -30,6 +29,7 @@ class RunIn(BaseModel):
     ambulances: int = Field(1, ge=0, le=3)
     p: int = Field(3, ge=1, le=4, description="maximum QAOA depth (layers)")
     seed: int = Field(0, ge=0, le=1_000_000)
+    variants: bool = Field(False, description="also run CVaR-QAOA and warm-start QAOA (adds a few seconds)")
     use_live_queues: bool = Field(False, description="replace the NS queue of junctions that have a camera reading")
 
 
@@ -45,9 +45,9 @@ def run(body: RunIn, request: Request, p: Principal = Depends(require_role("oper
         try:
             inst = build_instance(body.junctions, body.seed, body.ambulances, queue_obs=live)
         except ValueError as e:
-            raise HTTPException(400, str(e))
+            raise HTTPException(400, str(e)) from e
         t0 = time.perf_counter()
-        result = run_all(inst, body.p, body.seed, qaoa=body.junctions <= API_QAOA_LIMIT)
+        result = run_all(inst, body.p, body.seed, qaoa=body.junctions <= API_QAOA_LIMIT, variants=body.variants)
     finally:
         _busy.release()
     result["live_queues_used"] = sorted(c for c in live if c in inst.codes)

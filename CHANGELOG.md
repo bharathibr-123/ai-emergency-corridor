@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.4.0 - better quantum methods and statistics
+* **CVaR-QAOA** and **warm-start QAOA** (`optimizer/variants.py`), available in the API (`variants: true`) and on the dashboard.
+* **Readout-error mitigation** plus dynamical-decoupling and twirling options for real IBM runs; `optimizer/hardware_report.py` tabulates runs.
+* **Statistics:** 30 instances per size, bootstrap and Wilson 95% intervals, paired Wilcoxon tests, enrichment charts (`optimizer/stats.py`).
+* **Scaling study:** measured classical simulation cost up to 20 qubits (`optimizer/scaling.py`).
+* Tests for all of the above.
+
+## 2.3.0 - hardening and tooling
+* **Sessions:** token versioning; `POST /api/auth/change-password`, `POST /api/auth/logout-all`, admin password reset revoke all older tokens (migration 0003).
+* **Headers and limits:** CSP, X-Frame-Options, nosniff, Referrer/Permissions policy, HSTS behind HTTPS in production, 1.5 MB body cap.
+* **Optimiser page:** run history, reopen past runs, export JSON and CSV.
+* **Demo:** recorded demo GIF and MP4 (`scripts/record_demo.py`), `scripts/demo_setup.py` creates demo accounts.
+* **Quality:** ruff lint, coverage gate (84%), pre-commit, Dependabot, issue/PR templates, CONTRIBUTING, SECURITY policy, `.gitattributes` (no more CRLF warnings), Makefile.
+* 45 tests.
+
+## 2.2.0 - hardware path
+* `optimizer/hardware.py`: run the tuned QAOA circuit on a noise-model simulation of an IBM chip or on a real IBM quantum computer (Qiskit Runtime), with fidelity, P(optimum) and quality compared against the ideal simulator and random guessing.
+* Credentials only via environment variable or saved account; result files record whether the run was real hardware or a simulation.
+* docs/HARDWARE.md step-by-step guide; 5 new tests.
+
 ## 2.1.0 - quantum-assisted optimiser
 * `optimizer/`: signal-phase QUBO/Ising model with green wave, switching loss and ambulance priority.
 * QAOA (Qiskit circuits, exact simulation) versus brute force, greedy, local search, simulated annealing and a random-sampling control.

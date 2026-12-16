@@ -6,8 +6,9 @@ import warnings
 import numpy as np
 
 from . import classical
-from .model import Instance, build_instance, cost_vector, ev_served, to_qubo
+from .model import Instance, ev_served, to_qubo
 from .qaoa import MAX_QUBITS, run_qaoa
+from .variants import run_variants
 
 warnings.filterwarnings("ignore", message=".*(splu|spsolve).*")
 EXACT_LIMIT = 20
@@ -26,7 +27,8 @@ def _py(o):
     return o
 
 
-def run_all(inst: Instance, p_max: int = 3, seed: int = 0, shots: int = 1024, qaoa: bool = True) -> dict:
+def run_all(inst: Instance, p_max: int = 3, seed: int = 0, shots: int = 1024, qaoa: bool = True, variants: bool = False,
+            variant_p: int = 2) -> dict:
     n, q = inst.n, to_qubo(inst)
     exact = n <= EXACT_LIMIT
     methods, costs, cmin, cmax = [], None, None, None
@@ -37,6 +39,8 @@ def run_all(inst: Instance, p_max: int = 3, seed: int = 0, shots: int = 1024, qa
                 classical.simulated_annealing(q, n, seed), classical.random_sampling(q, n, shots, seed)]
     if qaoa and n <= MAX_QUBITS:
         methods += run_qaoa(q, n, p_max, seed, shots, costs, cmin, cmax)
+        if variants:
+            methods += run_variants(q, n, variant_p, seed, shots, costs, cmin, cmax)
     best = min(m["cost"] for m in methods)
     lo = cmin if exact else best
     hi = cmax if exact else max(m["cost"] for m in methods)

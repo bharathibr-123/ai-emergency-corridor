@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 400" font-family="system-ui,sans-serif" font-size="12">
+<rect width="820" height="400" fill="white"/><text x="66" y="20" font-size="14" font-weight="600" fill="#0f172a">Classical simulation cost of one QAOA layer</text>
+<line x1="66" x2="605" y1="348.0" y2="348.0" stroke="#e2e8f0"/><text x="58" y="352.0" text-anchor="end" fill="#475569">0.1</text>
+<line x1="66" x2="605" y1="295.7" y2="295.7" stroke="#e2e8f0"/><text x="58" y="299.7" text-anchor="end" fill="#475569">1</text>
+<line x1="66" x2="605" y1="243.3" y2="243.3" stroke="#e2e8f0"/><text x="58" y="247.3" text-anchor="end" fill="#475569">10</text>
+<line x1="66" x2="605" y1="191.0" y2="191.0" stroke="#e2e8f0"/><text x="58" y="195.0" text-anchor="end" fill="#475569">100</text>
+<line x1="66" x2="605" y1="138.7" y2="138.7" stroke="#e2e8f0"/><text x="58" y="142.7" text-anchor="end" fill="#475569">1000</text>
+<line x1="66" x2="605" y1="86.3" y2="86.3" stroke="#e2e8f0"/><text x="58" y="90.3" text-anchor="end" fill="#475569">10000</text>
+<line x1="66" x2="605" y1="34.0" y2="34.0" stroke="#e2e8f0"/><text x="58" y="38.0" text-anchor="end" fill="#475569">100000</text>
+<text x="104.5" y="368" text-anchor="middle" fill="#475569">8</text>
+<text x="181.5" y="368" text-anchor="middle" fill="#475569">10</text>
+<text x="258.5" y="368" text-anchor="middle" fill="#475569">12</text>
+<text x="335.5" y="368" text-anchor="middle" fill="#475569">14</text>
+<text x="412.5" y="368" text-anchor="middle" fill="#475569">16</text>
+<text x="489.5" y="368" text-anchor="middle" fill="#475569">18</text>
+<text x="566.5" y="368" text-anchor="middle" fill="#475569">20</text>
+<text x="335.5" y="390" text-anchor="middle" fill="#0f172a">junctions (= qubits)</text>
+<text x="16" y="200.0" transform="rotate(-90 16 200.0)" text-anchor="middle" fill="#0f172a">milliseconds (log scale)</text>
+<polyline fill="none" stroke="#7e22ce" stroke-width="2.2" points="104.5,348.0 181.5,343.1 258.5,324.3 335.5,287.2 412.5,246.8 489.5,206.8 566.5,173.2"/>
+<line x1="104.5" x2="104.5" y1="348.0" y2="348.0" stroke="#7e22ce" stroke-width="1.3" opacity=".7"/><circle cx="104.5" cy="348.0" r="3.2" fill="#7e22ce"/>
+<line x1="181.5" x2="181.5" y1="343.1" y2="343.1" stroke="#7e22ce" stroke-width="1.3" opacity=".7"/><circle cx="181.5" cy="343.1" r="3.2" fill="#7e22ce"/>
+<line x1="258.5" x2="258.5" y1="324.3" y2="324.3" stroke="#7e22ce" stroke-width="1.3" opacity=".7"/><circle cx="258.5" cy="324.3" r="3.2" fill="#7e22ce"/>
+<line x1="335.5" x2="335.5" y1="287.2" y2="287.2" stroke="#7e22ce" stroke-width="1.3" opacity=".7"/><circle cx="335.5" cy="287.2" r="3.2" fill="#7e22ce"/>
+<line x1="412.5" x2="412.5" y1="246.8" y2="246.8" stroke="#7e22ce" stroke-width="1.3" opacity=".7"/><circle cx="412.5" cy="246.8" r="3.2" fill="#7e22ce"/>
+<line x1="489.5" x2="489.5" y1="206.8" y2="206.8" stroke="#7e22ce" stroke-width="1.3" opacity=".7"/><circle cx="489.5" cy="206.8" r="3.2" fill="#7e22ce"/>
+<line x1="566.5" x2="566.5" y1="173.2" y2="173.2" stroke="#7e22ce" stroke-width="1.3" opacity=".7"/><circle cx="566.5" cy="173.2" r="3.2" fill="#7e22ce"/>
+<rect x="619" y="42" width="12" height="12" fill="#7e22ce"/><text x="637" y="52" fill="#0f172a">state-vector simulation</text>
+</svg>

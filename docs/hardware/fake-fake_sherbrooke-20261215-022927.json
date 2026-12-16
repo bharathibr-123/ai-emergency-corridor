@@ -1,0 +1,68 @@
+{
+  "meta": {
+    "kind": "noise-model simulation (NOT real hardware)",
+    "backend": "fake_sherbrooke",
+    "seconds": 2.62,
+    "readout_error_per_qubit": [
+      0.0095,
+      0.023,
+      0.0316,
+      0.0284,
+      0.0089
+    ],
+    "junctions": 5,
+    "p": 2,
+    "seed": 1,
+    "shots": 8000,
+    "created": "2026-12-15 02:29:27"
+  },
+  "ideal_circuit": {
+    "qubits": 5,
+    "depth": 29,
+    "cx": 16,
+    "gates": 49,
+    "pauli_terms": 9
+  },
+  "hardware_circuit": {
+    "depth": 102,
+    "two_qubit_gates": 25,
+    "total_gates": 200,
+    "gate_counts": {
+      "rz": 98,
+      "sx": 69,
+      "ecr": 25,
+      "measure": 5,
+      "x": 2,
+      "barrier": 1
+    }
+  },
+  "metrics": {
+    "shots": 8000,
+    "best_sampled_cost": 27.400000000000006,
+    "exact_optimum": 27.400000000000006,
+    "found_optimum": true,
+    "p_optimum": 0.115,
+    "p_optimum_ideal": 0.13542756444331194,
+    "p_optimum_random": 0.03125,
+    "expected_quality": 0.813992392601432,
+    "expected_quality_ideal": 0.8439145313536571,
+    "expected_quality_random": 0.47702863961813846,
+    "hellinger_fidelity": 0.9774538982387411,
+    "total_variation_distance": 0.04984639846360164
+  },
+  "metrics_readout_mitigated": {
+    "shots": 8000,
+    "best_sampled_cost": 27.400000000000006,
+    "exact_optimum": 27.400000000000006,
+    "found_optimum": true,
+    "p_optimum": 0.1207908426041558,
+    "p_optimum_ideal": 0.13542756444331194,
+    "p_optimum_random": 0.03125,
+    "expected_quality": 0.8352424659537934,
+    "expected_quality_ideal": 0.8439145313536571,
+    "expected_quality_random": 0.47702863961813846,
+    "hellinger_fidelity": 0.9959883150418519,
+    "total_variation_distance": 0.029038979453863197
+  },
+  "classical_simulated_annealing_cost": 27.400000000000006
+}

@@ -9,12 +9,16 @@ away*, coordinates up to five ambulances, picks a different suitable hospital fo
 green time back. Version 2 turns the prototype into a **deployable platform**: PostgreSQL, role-based login, audit
 trail, event bus, metrics and a container stack.
 
+![Demo: sign in, full ambulance demo, optimiser and monitor](docs/img/demo.gif)
+
+*(Full-quality video: [docs/img/demo.mp4](docs/img/demo.mp4). Re-record it with `python -m scripts.record_demo`.)*
+
 ![Simulator](docs/img/simulator.png)
 
 > **Honest scope.** The city (traffic, signals, GPS) is a **digital-twin simulation**; no real signals are controlled.
 > The platform around it (auth, database, API, stream, observability), the two perception modules in `vision/`
 > (camera queue counting, audio siren detection) and the signal optimiser in `optimizer/` are real code. The quantum
-> part is a **classical simulation of QAOA circuits built in Qiskit**: there is no quantum hardware and no quantum speed-up.
+> part is a **classical simulation of QAOA circuits built in Qiskit**, with an optional script to run the same circuit on real IBM quantum hardware (no real-device results are included yet). There is no quantum speed-up.
 
 ## Run it
 **Development (SQLite, one command)**
@@ -23,6 +27,7 @@ pip install -r requirements.txt
 python -m uvicorn app.main:app --port 8000        # or run.bat / ./run.sh
 ```
 The first start prints a generated admin password (or set `EMO_ADMIN_PASSWORD`). Open http://localhost:8000, sign in.
+For a presentation, `python -m scripts.demo_setup` creates one account per role and prints their passwords once.
 
 **Production-style (PostgreSQL + Redis + Prometheus)**
 ```bash
@@ -44,6 +49,8 @@ Offline, no install, no login: open `standalone/orchestrator-standalone.html`.
 | Data | PostgreSQL (SQLAlchemy 2), Alembic migrations, indexed schema; SQLite for development |
 | Identity | scrypt passwords, password policy, lock-out, JWT; roles `viewer < operator < dispatcher < admin` + write-only `sensor` service accounts |
 | Trust model | users log in; **ambulances authenticate with HMAC-signed tokens** (signature, expiry, registry, active mission, freshness, replay nonce) |
+| Sessions | tokens carry a version: changing a password, an admin reset or `POST /api/auth/logout-all` revokes every older token at once |
+| Hardening | CSP, `X-Frame-Options`, `nosniff` and other security headers, 1.5 MB body limit, rate limits, login lock-out |
 | Audit | every login, failed login, user change, dispatch, completion, evidence upload (`GET /api/audit`, admin) |
 | Scale | stateless workers, Redis pub/sub shares the live stream across them |
 | Operations | JSON logs with request IDs, Prometheus metrics, liveness/readiness probes, alert examples, runbook |
@@ -60,30 +67,56 @@ control. Open `/optimizer.html` after signing in, or call `POST /api/optimizer/r
 
 ![Optimiser](docs/img/optimizer.png)
 
-**Benchmark** (10 random rush-hour instances per size, `python -m optimizer.benchmark`; full table in
-[docs/results/results.md](docs/results/results.md)):
+**Benchmark** (30 random rush-hour instances per size, 95% confidence intervals, `python -m optimizer.benchmark`; every
+table, paired test and chart is in [docs/results/results.md](docs/results/results.md)). 12 junctions = 12 qubits:
 
-| 12 junctions (12 qubits) | Solution quality (1 = optimal) | Solved optimally | Time |
+| Method | Quality (1 = optimal) | Solved optimally | Mean time |
 |---|---|---|---|
-| Fixed-time (keep current) | 0.726 | 0% | <1 ms |
-| Greedy (independent junctions) | 0.946 | 10% | <1 ms |
-| Greedy + local search | 0.970 | 30% | 0.1 ms |
-| Random sampling, same 1,024 shots | 0.978 | 40% | 0.3 ms |
-| **QAOA p=3** (simulated) | **1.000** | **100%** | 2.3 s |
-| Simulated annealing | 1.000 | 100% | 35 ms |
+| Fixed-time (keep current) | 0.589 [0.494, 0.680] | 0% | <1 ms |
+| Greedy (independent junctions) | 0.914 [0.887, 0.940] | 13% [5, 30] | <1 ms |
+| Greedy + local search | 0.964 [0.946, 0.980] | 37% [22, 54] | <1 ms |
+| Random sampling, same 1,024 shots | 0.981 [0.973, 0.988] | 30% [17, 48] | 0.2 ms |
+| QAOA p=2 | 0.997 [0.995, 0.999] | 73% [56, 86] | 1.4 s |
+| QAOA-CVaR p=2 | 0.999 [0.998, 1.000] | 90% [74, 97] | 1.1 s |
+| Warm-start QAOA p=2 | 0.990 [0.983, 0.997] | 63% [46, 78] | 1.3 s |
+| **QAOA p=3** | **1.000 [0.999, 1.000]** | **97% [83, 99]** | 1.7 s |
+| Simulated annealing | 1.000 [1.000, 1.000] | 100% [89, 100] | 24 ms |
 
-![Benchmark](docs/results/benchmark.svg)
+![Quality vs size](docs/results/benchmark.svg)
+![Enrichment](docs/results/enrichment.svg)
 
-**What this shows, honestly**
-* QAOA works: it beats naive control, local search and random sampling at equal shots, and its probability of measuring
-  the optimum is **4-18× higher than guessing** (it grows with depth: 5.8× at p=1, 17.6× at p=3 for 12 junctions).
-* It does **not** beat classical solvers: simulated annealing finds the optimum every time in about 35 ms, while the
-  QAOA simulation needs seconds, and simulating n qubits costs 2^n memory (we stop at 14 in the API, 16 in code).
-* The Qiskit circuit and the fast NumPy simulator used inside the optimiser loop give identical probabilities
-  (tested to 1e-9); circuit depth and CNOT counts are reported per run (e.g. 12 qubits, p=3: depth 46, 96 CNOTs).
-* The ambulance penalty is part of the objective: optimised solutions serve the ambulance in every benchmark instance.
-* The queues in the benchmark are generated, not measured; `use_live_queues` swaps in real camera counts per junction.
+**What the statistics show (paired tests on the same instances, 12 qubits)**
+* **Depth helps:** QAOA p=3 measures an optimum 2.5× more often than p=1 (log2 difference +1.33, 30 wins / 0 losses, p = 2e-9).
+* **CVaR helps:** CVaR-QAOA beats plain QAOA at equal depth by 1.4× (+0.53 log2 [0.33, 0.71], 24 wins / 5 losses, p = 2e-5).
+* **Beats random sampling at equal shots:** quality +0.019 [0.012, 0.027], 21 wins / 0 losses, p = 1e-6. Up to 8 qubits random
+  sampling finds the optimum anyway (1,024 shots cover a large share of the search space), so there QAOA shows no advantage.
+* **Warm-start is a mixed result:** it clearly helps at 4-6 qubits (+1.0 and +1.4 log2, p < 0.003) but not significantly from
+  8 qubits up, and at 12 qubits its final quality is lower (0.990): it inherits the quality of its classical starting point.
+* **No advantage over classical solvers:** simulated annealing solves every instance optimally in about 24 ms, while the QAOA
+  simulation needs seconds. The measured advantage is only over naive baselines and over guessing.
+* **Why we stop at 14-16 qubits:** classical simulation time doubles with every qubit (fit k = 1.01, R² = 0.97; 20 qubits =
+  218 ms per layer and 17 MB; 30 qubits would need 16 GB). See [docs/results/simulation_cost.md](docs/results/simulation_cost.md).
+* The Qiskit circuit and the fast NumPy simulator used inside the tuning loop give identical probabilities (tested to 1e-9);
+  circuit depth and CNOT counts are reported per run. The queues are generated, not measured; `use_live_queues` swaps in real
+  camera counts. The ambulance penalty is part of the objective and every optimised solution served the ambulance.
+* **Improved methods:** CVaR-QAOA and warm-start QAOA (`optimizer/variants.py`, tick "Add CVaR + warm-start QAOA" on the dashboard).
 Method, formulas and limits: [docs/QUANTUM.md](docs/QUANTUM.md).
+
+## 🔬 Run it on a real IBM quantum computer (`optimizer/hardware.py`)
+The tuned QAOA circuit can be sent to a real IBM quantum chip (free Open Plan: up to 10 minutes of runtime per 28 days)
+and compared with the ideal simulation and with random guessing. Without an account the same pipeline runs on a
+noise-model simulation of an IBM chip:
+```bash
+pip install -r requirements-hardware.txt
+python -m optimizer.hardware --backend fake --junctions 5 --p 2        # noise-model simulation, no account
+python -m optimizer.hardware --backend ibm  --junctions 5 --p 2        # real device, key in IBM_QUANTUM_TOKEN
+```
+With `--mitigate`, two extra calibration circuits measure each qubit's readout error and the counts are corrected: on the
+noise-model chip this raises the fidelity to the ideal output from 0.977 to 0.996. `--dd` and `--twirl` switch on IBM's
+dynamical decoupling and Pauli twirling (real devices only). `python -m optimizer.hardware_report` tabulates all runs.
+In the noise-model runs, a 5-qubit p=3 circuit grows from depth 43 to depth 196 on the chip, and the chance of measuring
+the optimum falls from 0.141 (ideal) to 0.110, still 3.5× better than random guessing (0.031). **Real-device results are
+not included yet**: add yours to `docs/hardware/` after your own run. Full guide: [docs/HARDWARE.md](docs/HARDWARE.md).
 
 ## The system itself
 Predictive queue release (`queue × learned discharge rate + start-up + clearance + safety`), self-calibrating junctions,
@@ -102,14 +135,17 @@ validated on real field recordings yet.
 ## Verified (and what is not)
 | Checked | How |
 |---|---|
-| 33 tests pass on SQLite, and on PostgreSQL 16 with a real Redis (including QAOA-vs-Qiskit agreement and the optimiser API) | `pytest` (see CI file for the same matrix) |
+| 61 tests pass on SQLite (87% coverage, CI gate 80%); all 62 pass on PostgreSQL 16 with a real Redis (QAOA-vs-Qiskit agreement, variants, statistics, mitigation, the optimiser API, the noisy-chip pipeline) | `pytest` (see CI file for the same matrix) |
 | Alembic migration builds the schema on SQLite and PostgreSQL; models and migration agree | `alembic upgrade head`, `alembic check` |
 | Production mode boots with 2 workers on PostgreSQL and refuses weak secrets | manual run |
 | Small load check: 400 authenticated reads, 16 concurrent, 2 workers, PostgreSQL, same machine: ~145 req/s, p50 94 ms, p95 243 ms | informal, not a benchmark |
 | **Not yet verified:** Docker image build, the compose stack, the GitHub Actions run, Prometheus scraping, multi-worker live stream end to end | written but untested |
 
+## Development
+`make install`, `make lint` (ruff), `make test`, `make cov`, `make demo`, `make benchmark` (Windows without make: the command is shown next to each target in the `Makefile`). CI runs lint, tests with a coverage gate, the PostgreSQL + Redis matrix, the migration check and the Docker build. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+
 ## Roadmap
-1. Run QAOA on a real quantum backend (IBM Quantum) for small instances and compare with the simulator; add noise models.
+1. Run the hardware script with a real IBM account and publish those results next to the simulation.
 2. Multi-phase junctions (one-hot encoding, 2 qubits each) and multi-cycle horizons.
 3. **Realism:** SUMO traffic and a signal-controller interface (NTCIP-style); validate the cost model against measured delay.
 4. **AI:** trained ETA and queue-prediction models on real video, with published accuracy.

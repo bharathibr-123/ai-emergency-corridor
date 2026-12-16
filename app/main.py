@@ -7,8 +7,6 @@ import json
 import logging
 import re
 import secrets
-import subprocess
-import sys
 import time
 from contextlib import asynccontextmanager
 from typing import Optional
@@ -21,10 +19,10 @@ from sqlalchemy import delete, func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from . import auth, config, observability as obs, optimizer_api, security
+from . import auth, config, optimizer_api, security
+from . import observability as obs
 from .audit import audit
-from .db import (AuditLog, Base, Event, Mission, Nonce, PriorityRequest, SensorObs, User, Violation, engine, get_db,
-                 row, session)
+from .db import AuditLog, Base, Event, Mission, Nonce, PriorityRequest, SensorObs, User, Violation, engine, get_db, row, session
 from .eventbus import make_bus
 from .security import Principal, require_role
 
@@ -80,6 +78,30 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="AI Emergency Mobility Orchestrator API", version=config.APP_VERSION, lifespan=lifespan,
               description="Command-centre platform: JWT login with roles, signed ambulance tokens, missions, "
                           "enforcement evidence, real sensor feed, audit log, metrics and a live stream.")
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    """Reject oversized bodies early and add browser hardening headers to every response."""
+    try:
+        too_big = int(request.headers.get("content-length", 0)) > config.MAX_BODY_BYTES
+    except ValueError:
+        too_big = True
+    if too_big:
+        return JSONResponse({"detail": "request body too large"}, status_code=413)
+    resp = await call_next(request)
+    resp.headers.update({
+        "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+        # The simulator is a single-origin app with inline scripts/styles; everything else is locked to 'self'.
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+                                   "img-src 'self' data: blob:; connect-src 'self' ws: wss:; media-src 'self' blob:; "
+                                   "object-src 'none'; base-uri 'self'; frame-ancestors 'none'"})
+    if config.ENV == "production" and request.headers.get("x-forwarded-proto") == "https":
+        resp.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    return resp
+
+
 app.add_middleware(obs.ObservabilityMiddleware)
 app.include_router(auth.router)
 app.include_router(optimizer_api.router)
@@ -397,7 +419,9 @@ def events(limit: int = 50, _: Principal = Depends(require_role("viewer")), db: 
 
 @app.get("/api/stats", tags=["system"])
 def stats(_: Principal = Depends(require_role("viewer")), db: Session = Depends(get_db)):
-    n = lambda model, *where: db.scalar(select(func.count()).select_from(model).where(*where)) or 0
+    def n(model, *where):
+        return db.scalar(select(func.count()).select_from(model).where(*where)) or 0
+
     saved = 0.0
     done = db.scalars(select(Mission.report_json).where(Mission.status == "COMPLETED")).all()
     for rj in done:

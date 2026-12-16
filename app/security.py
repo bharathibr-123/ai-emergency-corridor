@@ -48,9 +48,9 @@ def check_password_policy(pw: str) -> None:
 
 
 # ------------------------------------------------------------------ login tokens (JWT HS256)
-def issue_jwt(username: str, role: str) -> tuple[str, int]:
+def issue_jwt(username: str, role: str, version: int = 0) -> tuple[str, int]:
     now = int(time.time())
-    tok = jwt.encode({"sub": username, "role": role, "iat": now, "exp": now + config.JWT_TTL_S,
+    tok = jwt.encode({"sub": username, "role": role, "ver": version, "iat": now, "exp": now + config.JWT_TTL_S,
                       "jti": secrets.token_hex(8)}, config.jwt_secret(), algorithm="HS256")
     return tok, config.JWT_TTL_S
 
@@ -58,8 +58,8 @@ def issue_jwt(username: str, role: str) -> tuple[str, int]:
 def decode_jwt(token: str) -> dict:
     try:
         return jwt.decode(token, config.jwt_secret(), algorithms=["HS256"], options={"require": ["exp", "sub"]})
-    except jwt.PyJWTError:
-        raise HTTPException(401, "invalid or expired token", headers={"WWW-Authenticate": "Bearer"})
+    except jwt.PyJWTError as e:
+        raise HTTPException(401, "invalid or expired token", headers={"WWW-Authenticate": "Bearer"}) from e
 
 
 @dataclass
@@ -74,6 +74,8 @@ def principal_from_token(token: str, db: Session) -> Principal:
     u = db.scalar(select(User).where(User.username == claims["sub"]))
     if not u or not u.active:                       # role + active flag are read live: revocation is immediate
         raise HTTPException(401, "account disabled or removed")
+    if claims.get("ver", 0) != u.token_version:     # password change / sign-out-everywhere invalidates older tokens
+        raise HTTPException(401, "token revoked, sign in again", headers={"WWW-Authenticate": "Bearer"})
     return Principal(u.id, u.username, u.role)
 
 
@@ -129,14 +131,14 @@ def verify_token(token: str) -> dict:
     try:
         body, sig = token.split(".")
     except ValueError:
-        raise TokenError("malformed token")
+        raise TokenError("malformed token") from None
     expected = _b64(hmac.new(config.signing_key(), body.encode(), hashlib.sha256).digest())
     if not hmac.compare_digest(expected, sig):
         raise TokenError("invalid signature (token not issued by the command centre)")
     try:
         payload = json.loads(_unb64(body))
     except Exception:
-        raise TokenError("unreadable token payload")
+        raise TokenError("unreadable token payload") from None
     if payload.get("exp", 0) < time.time():
         raise TokenError("token expired")
     return payload

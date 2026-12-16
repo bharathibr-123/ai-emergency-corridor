@@ -1,0 +1,3 @@
+# Optional: run QAOA on a noisy simulated chip or a real IBM quantum computer (optimizer/hardware.py)
+qiskit-ibm-runtime>=0.42
+qiskit-aer>=0.15

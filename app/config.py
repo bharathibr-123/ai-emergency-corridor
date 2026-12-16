@@ -11,7 +11,7 @@ DATA_DIR = Path(__file__).resolve().parent / "data"
 STORAGE_DIR = Path(os.environ.get("EMO_STORAGE", ROOT / "storage"))
 EVIDENCE_DIR = STORAGE_DIR / "evidence"
 
-APP_VERSION = "2.1.0"
+APP_VERSION = "2.4.0"
 ENV = os.environ.get("EMO_ENV", "development")                      # development | test | production
 DATABASE_URL = os.environ.get("EMO_DATABASE_URL", f"sqlite:///{STORAGE_DIR / 'orchestrator.db'}")
 REDIS_URL = os.environ.get("EMO_REDIS_URL", "")                     # empty = in-process event bus
@@ -27,6 +27,7 @@ RATE_LIMIT_PER_MIN = int(os.environ.get("EMO_RATE_LIMIT", 600))     # per client
 LOGIN_MAX_FAILS = int(os.environ.get("EMO_LOGIN_MAX_FAILS", 5))
 LOGIN_LOCK_S = int(os.environ.get("EMO_LOGIN_LOCK_S", 300))
 MAX_IMAGE_BYTES = 600_000
+MAX_BODY_BYTES = 1_500_000                                          # evidence upload (base64 image) is the largest legitimate body
 ADMIN_USER = os.environ.get("EMO_ADMIN_USER", "admin")
 ADMIN_PASSWORD = os.environ.get("EMO_ADMIN_PASSWORD", "")
 MIN_PASSWORD_LEN = 10

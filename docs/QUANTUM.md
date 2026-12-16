@@ -35,3 +35,26 @@ inside the tuning loop; it is verified to give the same probabilities as the Qis
 * One binary decision per junction and one cycle is a simplification: real junctions have several phases, turning
   movements and multi-cycle timing. The cost weights are plausible, not calibrated against measured delay.
 * The benchmark queues are synthetic rush-hour patterns.
+
+## 5. Improved variants
+* **CVaR-QAOA** tunes the angles to minimise the mean of only the best 25% of the measurement distribution instead of the plain mean.
+  The answer is the best sampled bit-string, so the good tail is what matters. Measured: 1.4× higher probability of measuring an
+  optimum than plain QAOA at the same depth (12 qubits, 30 instances, p = 2e-5).
+* **Warm-start QAOA** starts from a state biased towards the greedy + local-search solution (regularised, epsilon = 0.25) and uses a matching
+  mixer, so QAOA can only refine a good answer. It helps at 4-6 qubits and gives no significant gain from 8 qubits up; its result is capped by the
+  quality of the classical start. This is reported as measured, including the negative part.
+Both are verified: the NumPy state used for tuning equals the Qiskit circuit's state to 1e-9, and the CVaR objective is unit-tested
+(alpha = 1 is the mean, alpha -> 0 is the best state).
+
+## 6. Error mitigation on hardware (`optimizer/hardware.py`)
+* **Readout mitigation:** two calibration circuits (prepare all-0 and all-1) give each qubit's readout confusion matrix; the inverse of the
+  tensored matrix is applied to the measured distribution, then negatives are clipped and the result renormalised. Tested exactly on known
+  errors and on the noise-model chip (fidelity 0.977 -> 0.996).
+* **Dynamical decoupling and Pauli twirling** are IBM Runtime options (`--dd`, `--twirl`); they cannot be simulated here, so their effect is
+  only measurable on real hardware. A 3-run ablation protocol is in docs/HARDWARE.md.
+
+## 7. Statistics
+Means use a 4,000-resample percentile bootstrap, proportions use the Wilson interval, enrichments use the geometric mean (the correct average for
+ratios; values below 0.05× are floored so a total miss counts as very bad), and method comparisons are paired by instance with a Wilcoxon
+signed-rank test. A paired test is blank when fewer than 5 instance pairs differ. With 30 instances per size, intervals are
+informative but not tight; differences of a few percent at 4-8 qubits should not be over-read.
