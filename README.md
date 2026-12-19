@@ -20,6 +20,11 @@ trail, event bus, metrics and a container stack.
 > (camera queue counting, audio siren detection) and the signal optimiser in `optimizer/` are real code. The quantum
 > part is a **classical simulation of QAOA circuits built in Qiskit**, with an optional script to run the same circuit on real IBM quantum hardware (no real-device results are included yet). There is no quantum speed-up.
 
+## 🌐 Live demo
+Public demo (simulated data only): see the **Website** link in this repository's About box, or follow [docs/DEPLOY.md](docs/DEPLOY.md) to deploy your own in a few minutes.
+Click **Try the live demo (no password)** on the sign-in page. The free host sleeps when idle, so the first load can take about a minute.
+A static, no-login copy of the simulator is `standalone/orchestrator-standalone.html` (works on GitHub Pages).
+
 ## Run it
 **Development (SQLite, one command)**
 ```bash
@@ -135,7 +140,7 @@ validated on real field recordings yet.
 ## Verified (and what is not)
 | Checked | How |
 |---|---|
-| 61 tests pass on SQLite (87% coverage, CI gate 80%); all 62 pass on PostgreSQL 16 with a real Redis (QAOA-vs-Qiskit agreement, variants, statistics, mitigation, the optimiser API, the noisy-chip pipeline) | `pytest` (see CI file for the same matrix) |
+| 63 tests pass on SQLite (88% coverage, CI gate 80%); all 64 pass on PostgreSQL 16 with a real Redis (QAOA-vs-Qiskit agreement, variants, statistics, mitigation, the optimiser API, the noisy-chip pipeline) | `pytest` (see CI file for the same matrix) |
 | Alembic migration builds the schema on SQLite and PostgreSQL; models and migration agree | `alembic upgrade head`, `alembic check` |
 | Production mode boots with 2 workers on PostgreSQL and refuses weak secrets | manual run |
 | Small load check: 400 authenticated reads, 16 concurrent, 2 workers, PostgreSQL, same machine: ~145 req/s, p50 94 ms, p95 243 ms | informal, not a benchmark |

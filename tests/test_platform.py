@@ -267,3 +267,31 @@ def test_security_headers_and_body_limit(client, users):
     assert client.get("/login.html").headers["x-frame-options"] == "DENY"                       # static files too
     big = client.post("/api/violations", headers=users["operator"], content=b"x" * 2_000_000)
     assert big.status_code == 413
+
+
+# ------------------------------------------------------------------ v2.5 public demo mode + deployment limits
+def test_demo_login_is_off_by_default_and_limited_when_on(client, admin, monkeypatch):
+    assert client.post("/api/auth/demo-login").status_code == 404
+    assert client.get("/api/health").json()["demo_mode"] is False
+    monkeypatch.setattr(config, "DEMO_MODE", True)
+    assert client.get("/api/health").json()["demo_mode"] is True
+    r = client.post("/api/auth/demo-login")
+    assert r.status_code == 200 and r.json()["role"] == "dispatcher"
+    h = {"Authorization": "Bearer " + r.json()["access_token"]}
+    assert client.get("/api/auth/me", headers=h).json() == {"username": "demo", "role": "dispatcher"}
+    assert client.get("/api/auth/users", headers=h).status_code == 403                  # no user management
+    assert client.get("/api/audit", headers=h).status_code == 403                       # no audit access
+    assert client.post("/api/dispatch", headers=h, json=DISPATCH).status_code == 200    # but the simulator works
+    assert client.post("/api/auth/login", json={"username": "demo", "password": "anything"}).status_code == 401   # no password login
+    assert any(a["action"] == "demo_login" for a in client.get("/api/audit?limit=500", headers=admin).json())
+
+
+def test_optimizer_limits_follow_the_deployment_settings(client, users, monkeypatch):
+    monkeypatch.setattr(config, "OPT_MAX_QUBITS", 6)
+    monkeypatch.setattr(config, "OPT_MAX_P", 1)
+    assert client.get("/api/health").json()["optimizer"] == {"max_qubits": 6, "max_p": 1}
+    assert client.post("/api/optimizer/run", headers=users["operator"], json={"junctions": 5, "p": 2}).status_code == 422
+    big = client.post("/api/optimizer/run", headers=users["operator"], json={"junctions": 8, "p": 1}).json()
+    assert big["qaoa_run"] is False and big["exact"] is True                            # classical solvers still run
+    ok = client.post("/api/optimizer/run", headers=users["operator"], json={"junctions": 5, "p": 1}).json()
+    assert ok["qaoa_run"] is True

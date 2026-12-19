@@ -1,0 +1,27 @@
+# One-click deploy on Render (free plan): Dashboard -> New -> Blueprint -> pick this repository.
+# Free plan = 0.1 CPU, 512 MB RAM, sleeps after 15 idle minutes, files are lost on restart (fine for a demo: data is simulated).
+services:
+  - type: web
+    name: ai-emergency-corridor
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: EMO_ENV
+        value: production
+      - key: WORKERS
+        value: "1"
+      - key: EMO_JWT_SECRET
+        generateValue: true
+      - key: EMO_SIGNING_KEY
+        generateValue: true
+      - key: EMO_ADMIN_PASSWORD
+        sync: false                  # Render asks you for it during setup: choose a strong password and keep it private
+      - key: EMO_DEMO_MODE
+        value: "1"                   # shows the "Try the live demo (no password)" button for judges
+      - key: EMO_OPT_MAX_QUBITS
+        value: "8"                   # the free CPU is ~10x slower than a laptop: keep optimiser runs short
+      - key: EMO_OPT_MAX_P
+        value: "2"
+      - key: EMO_RATE_LIMIT
+        value: "120"

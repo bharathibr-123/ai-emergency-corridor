@@ -30,7 +30,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 8px;text-align:left;
 <label><span>Use live camera queues</span><input id="live" type="checkbox"></label>
 <label><span>Add CVaR + warm-start QAOA</span><input id="var" type="checkbox"></label>
 <button id="run">Run comparison</button><span id="status"></span><span id="err"></span></div>
-<p class="note">Each junction picks north-south or east-west green for the next cycle. The cost adds queue delay, green-wave coordination, switching loss and a heavy penalty for stopping an ambulance. QAOA runs for up to 14 junctions (qubits); classical solvers run up to 100.</p></section>
+<p class="note">Each junction picks north-south or east-west green for the next cycle. The cost adds queue delay, green-wave coordination, switching loss and a heavy penalty for stopping an ambulance. QAOA runs for up to 14 junctions (qubits) on a full install; classical solvers run up to 100. <span id="lim"></span></p></section>
 <section id="out" hidden>
 <div class="cards" id="cards"></div>
 <div class="card wide"><h2>Methods</h2><table><thead><tr><th>Method</th><th>Type</th><th>Cost (lower is better)</th><th>Solution quality</th><th>Optimal?</th><th>Ambulances served</th><th>Time</th><th>Details</th></tr></thead><tbody id="rows"></tbody></table></div>
@@ -43,7 +43,8 @@ table{width:100%;border-collapse:collapse}th,td{padding:7px 8px;text-align:left;
 const TOKEN=sessionStorage.getItem('emo_token');if(!TOKEN)location.href='login.html?next=/optimizer.html';
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const api=(u,o={})=>fetch(u,{...o,headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN}}).then(async r=>{if(r.status===401){sessionStorage.removeItem('emo_token');location.href='login.html?next=/optimizer.html'}const j=await r.json();if(!r.ok)throw new Error(j.detail||r.status);return j});
-let world=null,R=null;
+let world=null,R=null,LIM={max_qubits:14,max_p:4};
+fetch('/api/health').then(r=>r.json()).then(h=>{if(h.optimizer){LIM=h.optimizer;$('p').max=LIM.max_p;if(+$('p').value>LIM.max_p)$('p').value=LIM.max_p;$('lim').textContent=`On this deployment QAOA runs up to ${LIM.max_qubits} junctions and depth p = ${LIM.max_p}.`}}).catch(()=>{});
 const download=(name,text,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $('exp').onclick=()=>{if(!R)return;const base='optimizer-run-'+(R.id||'local');download(base+'.json',JSON.stringify(R,null,2),'application/json');
  const rows=[['method','type','cost','quality_ratio','ev_served','ms','p_optimum','enrichment'],...R.methods.map(m=>[m.name,m.kind,m.cost,m.ratio,m.ev_served,m.ms,m.p_optimal??'',m.enrichment??''])];
@@ -75,7 +76,7 @@ function map(){const m=R.methods[+$('view').value],I=R.instance,n=I.codes.length
   s+=`<circle cx="${x}" cy="${y}" r="21" fill="${ns?'#dbeafe':'#dcfce7'}" stroke="${i in ev?(bad?'#dc2626':'#059669'):'#64748b'}" stroke-width="${i in ev?4:1.5}"/>
   <text x="${x}" y="${y+6}" text-anchor="middle" font-size="19">${ns?'↕':'↔'}</text><text x="${x}" y="${y+38}" text-anchor="middle" font-size="11">${c}</text>${i in ev?`<text x="${x+17}" y="${y-17}" font-size="16">🚑</text>`:''}`});
  $('map').innerHTML=s+'</svg>'}
-function chart(){const Q=R.methods.filter(m=>m.kind==='quantum'&&!m.variant),V=R.methods.filter(m=>m.variant);if(!Q.length){$('chart').innerHTML='<p class="note">QAOA was not run for this size (limit 14 junctions).</p>';return}
+function chart(){const Q=R.methods.filter(m=>m.kind==='quantum'&&!m.variant),V=R.methods.filter(m=>m.variant);if(!Q.length){$('chart').innerHTML='<p class="note">QAOA was not run for this size (limit: '+LIM.max_qubits+' junctions on this deployment).</p>';return}
  const W=420,H=250,L=44,B=34,T=14,lo=Math.min(.6,...R.methods.map(m=>m.ratio)),x=i=>L+(W-L-20)*(Q.length===1?.5:i/(Q.length-1)),y=v=>T+(H-T-B)*(1-(v-lo)/(1-lo+1e-9));
  let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%">`;[lo,(lo+1)/2,1].forEach(g=>s+=`<line x1="${L}" x2="${W-20}" y1="${y(g)}" y2="${y(g)}" stroke="#e2e8f0"/><text x="${L-6}" y="${y(g)+4}" text-anchor="end" font-size="11">${g.toFixed(2)}</text>`);
  const cols=['#94a3b8','#f59e0b','#10b981','#2563eb','#64748b'];R.methods.filter(m=>m.kind==='classical'&&!m.name.startsWith('Brute')).forEach((m,k)=>s+=`<line x1="${L}" x2="${W-20}" y1="${y(m.ratio)}" y2="${y(m.ratio)}" stroke="${cols[k%5]}" stroke-dasharray="5 4" stroke-width="1.6"><title>${esc(m.name)}</title></line>`);

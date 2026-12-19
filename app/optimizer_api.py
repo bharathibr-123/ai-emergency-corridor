@@ -11,8 +11,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from optimizer.model import build_instance
+from optimizer.qaoa import MAX_QUBITS
 from optimizer.runner import run_all
 
+from . import config
 from . import observability as obs
 from .audit import audit
 from .db import OptimizerRun, SensorObs, get_db
@@ -20,7 +22,6 @@ from .ratelimit import throttle
 from .security import Principal, require_role
 
 router = APIRouter(prefix="/api/optimizer", tags=["optimizer"])
-API_QAOA_LIMIT = 14                       # qubits (= junctions) simulated per request
 _busy = threading.BoundedSemaphore(2)     # at most two CPU-heavy runs at once
 
 
@@ -35,6 +36,8 @@ class RunIn(BaseModel):
 
 @router.post("/run", dependencies=[Depends(throttle)])
 def run(body: RunIn, request: Request, p: Principal = Depends(require_role("operator")), db: Session = Depends(get_db)):
+    if body.p > config.OPT_MAX_P:
+        raise HTTPException(422, f"this deployment limits QAOA depth to p <= {config.OPT_MAX_P}")
     if not _busy.acquire(blocking=False):
         raise HTTPException(503, "optimiser is busy, try again in a few seconds")
     try:
@@ -47,7 +50,7 @@ def run(body: RunIn, request: Request, p: Principal = Depends(require_role("oper
         except ValueError as e:
             raise HTTPException(400, str(e)) from e
         t0 = time.perf_counter()
-        result = run_all(inst, body.p, body.seed, qaoa=body.junctions <= API_QAOA_LIMIT, variants=body.variants)
+        result = run_all(inst, body.p, body.seed, qaoa=body.junctions <= min(config.OPT_MAX_QUBITS, MAX_QUBITS), variants=body.variants)
     finally:
         _busy.release()
     result["live_queues_used"] = sorted(c for c in live if c in inst.codes)

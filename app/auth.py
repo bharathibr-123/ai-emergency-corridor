@@ -1,6 +1,7 @@
 """Login, identity and user administration."""
 from __future__ import annotations
 
+import secrets
 import time
 from typing import Optional
 
@@ -62,6 +63,26 @@ def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
     audit(db, request, "login", target=u.username, actor=u.username, role=u.role)
     db.commit()
     AUTH_EVENTS.labels("ok").inc()
+    token, ttl = security.issue_jwt(u.username, u.role, u.token_version)
+    return {"access_token": token, "token_type": "bearer", "expires_in": ttl, "role": u.role, "username": u.username}
+
+
+@router.post("/demo-login")
+def demo_login(request: Request, db: Session = Depends(get_db)):
+    """Public demo deployments only (EMO_DEMO_MODE=1): sign in as the limited 'demo' dispatcher without a password.
+    The account cannot manage users or read the audit log, and its password is random and never revealed."""
+    if not config.DEMO_MODE:
+        raise HTTPException(404, "demo mode is not enabled")
+    from .main import throttle_login
+    throttle_login(request)
+    u = db.scalar(select(User).where(User.username == "demo"))
+    if not u:
+        u = User(username="demo", password_hash=security.hash_password(secrets.token_urlsafe(32)), role="dispatcher")
+        db.add(u)
+        db.flush()
+    audit(db, request, "demo_login", target="demo", actor="demo", role=u.role)
+    db.commit()
+    AUTH_EVENTS.labels("demo").inc()
     token, ttl = security.issue_jwt(u.username, u.role, u.token_version)
     return {"access_token": token, "token_type": "bearer", "expires_in": ttl, "role": u.role, "username": u.username}
 

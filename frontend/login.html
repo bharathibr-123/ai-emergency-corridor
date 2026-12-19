@@ -13,11 +13,17 @@ button{margin-top:18px;width:100%;padding:11px;border:0;border-radius:8px;backgr
 <form id="f"><h1>🚑 Command-centre sign in</h1><p>Mysuru emergency mobility platform. Use the account your administrator created.</p>
 <label for="u">Username</label><input id="u" autocomplete="username" required>
 <label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required>
-<button>Sign in</button><div id="err" role="alert"></div></form>
+<button>Sign in</button><div id="err" role="alert"></div>
+<div id="demo" hidden style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px;text-align:center"><button type="button" id="demoBtn" style="background:#7e22ce;margin-top:0">▶ Try the live demo (no password)</button><p style="margin:8px 0 0;font-size:12px">Public demo with simulated data only. You sign in as a limited dispatcher.</p></div></form>
 <script>
 document.getElementById('f').onsubmit=async e=>{e.preventDefault();const err=document.getElementById('err');err.textContent='';
  try{const r=await fetch('api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u.value,password:p.value})});
   const j=await r.json();if(!r.ok){err.textContent=j.detail||'Sign-in failed';return}
   sessionStorage.setItem('emo_token',j.access_token);const n=new URLSearchParams(location.search).get('next')||'/';
   location.href=n.startsWith('/')||n.startsWith('./')?n:'/'}catch(x){err.textContent='Server not reachable'}};
+
+function go(j){sessionStorage.setItem('emo_token',j.access_token);const n=new URLSearchParams(location.search).get('next')||'/';location.href=n.startsWith('/')||n.startsWith('./')?n:'/'}
+fetch('api/health').then(r=>r.json()).then(h=>{if(h.demo_mode)document.getElementById('demo').hidden=false}).catch(()=>{});
+document.getElementById('demoBtn').onclick=async()=>{const err=document.getElementById('err');err.textContent='';
+ try{const r=await fetch('api/auth/demo-login',{method:'POST'});const j=await r.json();if(!r.ok){err.textContent=j.detail||'Demo sign-in failed';return}go(j)}catch(x){err.textContent='Server not reachable (a free host may need a minute to wake up)'}};
 </script></body></html>

@@ -198,7 +198,8 @@ def metrics(db: Session = Depends(get_db)):
 @app.get("/api/health", tags=["system"])
 def health():
     return {"status": "ok", "version": config.APP_VERSION, "uptime_s": round(time.time() - STARTED),
-            "database": engine().dialect.name, "bus": type(bus).__name__, "signing": "HMAC-SHA256", "simulation": True}
+            "database": engine().dialect.name, "bus": type(bus).__name__, "signing": "HMAC-SHA256", "simulation": True,
+            "demo_mode": config.DEMO_MODE, "optimizer": {"max_qubits": config.OPT_MAX_QUBITS, "max_p": config.OPT_MAX_P}}
 
 
 # ------------------------------------------------------------------ reference data (any signed-in user)

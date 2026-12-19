@@ -11,7 +11,7 @@ DATA_DIR = Path(__file__).resolve().parent / "data"
 STORAGE_DIR = Path(os.environ.get("EMO_STORAGE", ROOT / "storage"))
 EVIDENCE_DIR = STORAGE_DIR / "evidence"
 
-APP_VERSION = "2.4.0"
+APP_VERSION = "2.5.0"
 ENV = os.environ.get("EMO_ENV", "development")                      # development | test | production
 DATABASE_URL = os.environ.get("EMO_DATABASE_URL", f"sqlite:///{STORAGE_DIR / 'orchestrator.db'}")
 REDIS_URL = os.environ.get("EMO_REDIS_URL", "")                     # empty = in-process event bus
@@ -26,6 +26,9 @@ NONCE_TTL_S = REQUEST_MAX_SKEW_S * 3
 RATE_LIMIT_PER_MIN = int(os.environ.get("EMO_RATE_LIMIT", 600))     # per client IP, write endpoints
 LOGIN_MAX_FAILS = int(os.environ.get("EMO_LOGIN_MAX_FAILS", 5))
 LOGIN_LOCK_S = int(os.environ.get("EMO_LOGIN_LOCK_S", 300))
+DEMO_MODE = os.environ.get("EMO_DEMO_MODE", "0") == "1"            # public demo: one-click sign-in as a limited demo account
+OPT_MAX_QUBITS = int(os.environ.get("EMO_OPT_MAX_QUBITS", 14))      # QAOA is skipped above this many junctions (protects small hosts)
+OPT_MAX_P = int(os.environ.get("EMO_OPT_MAX_P", 4))                 # deepest QAOA allowed per request
 MAX_IMAGE_BYTES = 600_000
 MAX_BODY_BYTES = 1_500_000                                          # evidence upload (base64 image) is the largest legitimate body
 ADMIN_USER = os.environ.get("EMO_ADMIN_USER", "admin")

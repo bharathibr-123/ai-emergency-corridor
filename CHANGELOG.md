@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.5.0 - public demo deployment
+* `EMO_DEMO_MODE`: one-click, password-free sign-in as a limited demo dispatcher (audited, no admin rights).
+* Deployment limits `EMO_OPT_MAX_QUBITS` and `EMO_OPT_MAX_P`, shown on the optimiser page; `/api/health` reports demo mode and limits.
+* `render.yaml` blueprint, Dockerfile honours `PORT`, docs/DEPLOY.md (Render, GitHub Pages and Hugging Face fallbacks, keep-alive).
+* 2 new tests.
+
 ## 2.4.0 - better quantum methods and statistics
 * **CVaR-QAOA** and **warm-start QAOA** (`optimizer/variants.py`), available in the API (`variants: true`) and on the dashboard.
 * **Readout-error mitigation** plus dynamical-decoupling and twirling options for real IBM runs; `optimizer/hardware_report.py` tabulates runs.
